@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global Reset and Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  background-color: #020305;
+  color: #D7E2EA;
+  font-family: 'Kanit', sans-serif;
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: clip;
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-heading {
+  background: linear-gradient(180deg, #646973 0%, #BBCCD7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Global Responsive Fixes ─── */
+
+/* Make all images responsive by default */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Prevent any element from causing horizontal scroll */
+section,
+footer,
+nav {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* Touch-friendly minimum tap targets */
+button,
+a {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Override for inline nav links and icon-only anchors that shouldn't be 44px tall */
+nav a,
+footer a {
+  min-height: 44px;
+}
+
+/* ─── Mobile Breakpoints ─── */
+@media (max-width: 768px) {
+
+  /* Prevent whitespace-nowrap headings from overflowing on mobile */
+  .hero-heading {
+    word-break: break-word;
+    white-space: normal;
+  }
+
+  /* Services grid: 2 cols on small mobile */
+  #services .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Certifications: ensure cert title doesn't overflow */
+  .cert-title {
+    font-size: clamp(1.1rem, 5vw, 2rem) !important;
+  }
+
+  /* Education: prevent large numbers from overflowing */
+  #education .font-black {
+    overflow: hidden;
+  }
+
+  /* Footer grid: force single column on mobile */
+  #contact>div>div:first-of-type {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Marquee section padding on mobile */
+  .bg-darkBg.overflow-hidden {
+    padding-top: 4rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Contact button sizing on very small screens */
+  button span.block {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
