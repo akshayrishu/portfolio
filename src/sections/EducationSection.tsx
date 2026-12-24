@@ -1,338 +1,238 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useSpring, useInView } from 'framer-motion';
-import { FadeIn } from '../components/FadeIn';
+import React, { useEffect, useRef, useState } from 'react';
+import { useInView, useReducedMotion } from 'framer-motion';
+import { Sketchbook } from '../shaders/sketchbook/Sketchbook';
 
-interface EducationItem {
+interface MobileEduItem {
   id: string;
-  degree: string;
+  eyebrow: string;
+  title: string;
+  degree?: string;
   institution: string;
   duration: string;
   status: string;
+  statusDone: boolean;
   score: number;
-  scoreSuffix: string;
-  scoreDecimals: number;
-  icon: string;
-  color: string;
-  highlights: string[];
+  decimals: number;
+  unit: string;
+  extraLabel?: string;
+  extraValue?: string;
+  subjects?: string[];
 }
 
-const educationData: EducationItem[] = [
-  {
-    id: '01',
-    degree: 'B.Tech in Computer Science & Engineering (AI & ML)',
-    institution: 'Chitkara University, Punjab',
-    duration: '2024 – Present',
-    status: 'Pursuing',
-    score: 8.41,
-    scoreSuffix: ' CGPA',
-    scoreDecimals: 2,
-    icon: '🎓',
-    color: '#B600A8',
-    highlights: [],
-  },
+const MOBILE_EDUCATION: MobileEduItem[] = [
   {
     id: '02',
-    degree: 'Higher Secondary Education (12th)',
-    institution: 'Public Model Senior Secondary School, Uhal',
-    duration: '2022 – 2024',
-    status: 'Completed',
-    score: 87.2,
-    scoreSuffix: '%',
-    scoreDecimals: 1,
-    icon: '📚',
-    color: '#7621B0',
-    highlights: ['Physics', 'Chemistry', 'Mathematics', 'English', 'Computer Science'],
+    eyebrow: 'CURRENT DEGREE',
+    title: 'B.TECH',
+    degree: 'B.Tech in Computer Science & Engineering (AI & ML)',
+    institution: 'Chitkara University, Punjab',
+    duration: '2024 – PRESENT',
+    status: 'PURSUING',
+    statusDone: false,
+    score: 8.57,
+    decimals: 2,
+    unit: 'CGPA',
+    extraLabel: 'SPECIALIZATION',
+    extraValue: 'ARTIFICIAL INTELLIGENCE & MACHINE LEARNING',
   },
   {
     id: '03',
-    degree: 'Secondary Education (10th)',
+    eyebrow: '12TH STANDARD',
+    title: 'HIGHER SECONDARY EDUCATION',
+    institution: 'Public Model Senior Secondary School, Uhal',
+    duration: '2022 – 2024',
+    status: 'COMPLETED',
+    statusDone: true,
+    score: 87.2,
+    decimals: 1,
+    unit: '%',
+    subjects: ['PHYSICS', 'CHEMISTRY', 'MATHEMATICS', 'ENGLISH', 'COMPUTER SCIENCE'],
+  },
+  {
+    id: '04',
+    eyebrow: '10TH STANDARD',
+    title: 'SECONDARY EDUCATION',
     institution: 'Little Angels Public School, Tauni Devi',
     duration: '2010 – 2022',
-    status: 'Completed',
+    status: 'COMPLETED',
+    statusDone: true,
     score: 92.2,
-    scoreSuffix: '%',
-    scoreDecimals: 1,
-    icon: '🏫',
-    color: '#BE4C00',
-    highlights: ['Science', 'Mathematics', 'Social Science', 'English', 'Computer Science'],
+    decimals: 1,
+    unit: '%',
+    subjects: ['SCIENCE', 'MATHEMATICS', 'SOCIAL SCIENCE', 'ENGLISH', 'COMPUTER SCIENCE'],
   },
 ];
 
-// ─── Micro-Interaction: Count Up Component ───
-interface CounterProps {
-  value: number;
-  suffix: string;
-  decimals: number;
-}
-
-const Counter: React.FC<CounterProps> = ({ value, suffix, decimals }) => {
-  const [count, setCount] = useState(0);
+const MobileScoreCounter: React.FC<{ value: number; decimals: number }> = ({
+  value,
+  decimals,
+}) => {
   const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-50px' });
+  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const [display, setDisplay] = useState(shouldReduceMotion ? value.toFixed(decimals) : (0).toFixed(decimals));
 
   useEffect(() => {
-    if (!isInView) return;
-
-    const start = 0;
-    const end = value;
-    const duration = 1500; // 1.5 seconds
-    const startTime = performance.now();
-
-    const run = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      
-      // Easing out quad
-      const ease = progress * (2 - progress);
-      const current = ease * (end - start) + start;
-      
-      setCount(current);
-
-      if (progress < 1) {
-        requestAnimationFrame(run);
-      } else {
-        setCount(end);
-      }
+    if (!inView) return;
+    if (shouldReduceMotion) {
+      setDisplay(value.toFixed(decimals));
+      return;
+    }
+    let raf = 0;
+    const duration = 680;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setDisplay((eased * value).toFixed(decimals));
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else setDisplay(value.toFixed(decimals));
     };
-
-    requestAnimationFrame(run);
-  }, [isInView, value]);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, shouldReduceMotion, value, decimals]);
 
   return (
-    <span ref={ref} className="font-kanit font-bold text-white text-base sm:text-lg">
-      {count.toFixed(decimals)}
-      {suffix}
+    <span ref={ref} className="font-kanit font-extrabold text-3xl sm:text-4xl leading-none text-[#E99543] tabular-nums">
+      {display}
     </span>
   );
 };
 
 export const EducationSection: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-
-  // useScroll to track scrolling relative to the education container
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start center", "end center"]
-  });
-
-  // Smooth drawing spring variable
-  const scaleY = useSpring(scrollYProgress, { damping: 20, stiffness: 70, restDelta: 0.001 });
-
   return (
     <section
       id="education"
-      className="relative bg-[#020305] text-[#D7E2EA] w-full px-6 sm:px-12 md:px-16 lg:px-24 py-24 sm:py-32 z-20 border-t border-white/5"
+      aria-label="Education"
+      className="relative w-full bg-[#000000] text-[#FFFFFF] px-4 sm:px-6 md:px-10 pt-14 sm:pt-16 md:pt-20 pb-10 sm:pb-12 md:pb-14 z-20"
     >
-      {/* Background soft glowing orbs */}
-      <div className="absolute top-[20%] right-[10%] w-[350px] h-[350px] rounded-full bg-[#7621B0]/5 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[20%] left-[5%] w-[350px] h-[350px] rounded-full bg-[#B600A8]/5 blur-[120px] pointer-events-none" />
+      <style>{`
+        #education .sketchbook,
+        #education .sketchbook__frame {
+          display: block;
+          width: 100%;
+          height: 100%;
+          border: 0;
+          background: #000000;
+        }
+        #education .sketchbook__frame {
+          opacity: 0;
+          transition: opacity 0.35s ease;
+        }
+        #education .sketchbook__frame.is-ready {
+          opacity: 1;
+        }
+      `}</style>
 
-      <div ref={containerRef} className="max-w-4xl mx-auto w-full flex flex-col relative z-10">
-        
-        {/* Section Heading */}
-        <FadeIn delay={0} y={30} className="w-full text-center mb-16 sm:mb-24">
-          <h2 className="hero-heading font-kanit font-black uppercase text-[clamp(2.5rem,10vw,140px)] mb-3 leading-none tracking-tight">
-            Education
-          </h2>
-          <p className="font-kanit font-light text-[#D7E2EA]/40 uppercase tracking-widest text-xs sm:text-sm">
-            Academic Background &amp; Credentials
-          </p>
-        </FadeIn>
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full flex flex-col items-center">
+        {/* Clearly visible Education Section Heading */}
+        <h2 className="section-title font-kanit uppercase text-center text-[#FFFFFF] mb-8 sm:mb-10 md:mb-12">
+          Education
+        </h2>
 
-        {/* Timeline Layout */}
-        <div className="relative w-full flex flex-col items-stretch gap-12">
-          
-          {/* Scroll-Revealed vertical Timeline line */}
-          <motion.div
-            style={{ 
-              scaleY,
-              transformOrigin: "top"
-            }}
-            className="absolute left-[20px] sm:left-[35px] top-6 bottom-6 w-[2px] bg-gradient-to-b from-[#B600A8] via-[#7621B0] to-transparent pointer-events-none hidden xs:block"
-          />
-
-          {educationData.map((edu) => {
-            return (
-              <TimelineRow
-                key={edu.id}
-                edu={edu}
-                hoveredCard={hoveredCard}
-                setHoveredCard={setHoveredCard}
-              />
-            );
-          })}
-
+        {/* Landscape Tablet / Laptop / Desktop (>= 1024px): Full Interactive 3D Sketchbook */}
+        <div className="hidden lg:block w-full h-[640px] xl:h-[710px] 2xl:h-[780px] rounded-[20px] bg-[#000000]">
+          <Sketchbook />
         </div>
 
+        {/* Mobile & Portrait Tablet (< 1024px): Clean Vertical Education Cards (zero cropping/overflow) */}
+        <div className="lg:hidden w-full max-w-2xl flex flex-col gap-5 sm:gap-6">
+          {MOBILE_EDUCATION.map((edu) => (
+            <article
+              key={edu.id}
+              className="w-full rounded-2xl border border-[#27272A] bg-[#0A0A0A] p-5 sm:p-6 flex flex-col gap-4"
+              style={{
+                boxShadow:
+                  '0 0 0 1px rgba(233,149,67,.22), 0 0 28px rgba(233,149,67,.12), 0 16px 40px rgba(0,0,0,.85)',
+              }}
+            >
+              {/* Top meta row */}
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#27272A] font-mono text-[10px] uppercase tracking-[0.14em] text-[#FFFFFF]">
+                <span>{edu.eyebrow}</span>
+                <span>{edu.duration}</span>
+              </div>
+
+              {/* Index, title & status */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="font-kanit font-extrabold text-2xl leading-none text-[#E99543] tabular-nums block mb-1.5">
+                    {edu.id}
+                  </span>
+                  <h3 className="font-kanit font-extrabold text-xl sm:text-2xl leading-tight uppercase text-[#FFFFFF] break-words">
+                    {edu.title}
+                  </h3>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FFFFFF] shrink-0 border ${
+                    edu.statusDone
+                      ? 'border-[#27272A] bg-[#0D0D10]'
+                      : 'border-white/35 bg-white/[0.05]'
+                  }`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFFFFF]" aria-hidden="true" />
+                  {edu.status}
+                </span>
+              </div>
+
+              {/* Degree & institution */}
+              <div className="flex flex-col gap-1">
+                {edu.degree && (
+                  <p className="font-kanit font-medium text-sm sm:text-[15px] leading-snug text-[#FFFFFF]">
+                    {edu.degree}
+                  </p>
+                )}
+                <p className="font-kanit font-light text-sm leading-snug text-[#FFFFFF]">
+                  {edu.institution}
+                </p>
+              </div>
+
+              {/* Animated Score */}
+              <div className="flex flex-col gap-1 py-3 border-y border-[#27272A]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
+                  Academic Score
+                </span>
+                <div className="flex items-baseline gap-2">
+                  <MobileScoreCounter value={edu.score} decimals={edu.decimals} />
+                  <span className="font-mono text-xs uppercase tracking-[0.12em] font-semibold text-[#FFFFFF]">
+                    {edu.unit}
+                  </span>
+                </div>
+              </div>
+
+              {/* Specialization or Subjects */}
+              {edu.extraLabel && edu.extraValue && (
+                <div className="flex flex-col gap-1">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
+                    {edu.extraLabel}
+                  </span>
+                  <span className="font-mono text-xs uppercase tracking-[0.1em] leading-relaxed text-[#FFFFFF]">
+                    {edu.extraValue}
+                  </span>
+                </div>
+              )}
+
+              {edu.subjects && (
+                <div className="flex flex-col gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
+                    Subjects
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {edu.subjects.map((subj) => (
+                      <span
+                        key={subj}
+                        className="px-2.5 py-1 rounded-full border border-[#27272A] bg-[#0D0D10] font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#FFFFFF]"
+                      >
+                        {subj}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
       </div>
     </section>
-  );
-};
-
-// ─── Individual Timeline Row Wrapper for Viewport triggers ───
-interface TimelineRowProps {
-  edu: EducationItem;
-  hoveredCard: string | null;
-  setHoveredCard: (id: string | null) => void;
-}
-
-const TimelineRow: React.FC<TimelineRowProps> = ({
-  edu,
-  hoveredCard,
-  setHoveredCard
-}) => {
-  const rowRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(rowRef, { once: true, margin: "-120px" });
-
-  const isHovered = hoveredCard === edu.id;
-
-  return (
-    <div
-      ref={rowRef}
-      className="flex flex-row gap-6 sm:gap-10 items-start w-full relative"
-    >
-      {/* Timeline Node Icon with spring pop-in */}
-      <div className="relative flex-shrink-0 z-10 hidden xs:block">
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={isInView ? { scale: 1 } : { scale: 0 }}
-          transition={{ type: 'spring', damping: 10, stiffness: 100, delay: 0.1 }}
-          className="w-[42px] sm:w-[70px] h-[42px] sm:h-[70px] rounded-full flex items-center justify-center text-xl sm:text-2xl border"
-          style={{
-            backgroundColor: '#020305',
-            borderColor: `${edu.color}45`,
-            boxShadow: `0 0 10px ${edu.color}15`,
-          }}
-        >
-          {/* Node pulse when card is hovered */}
-          <motion.div
-            className="absolute inset-0 rounded-full"
-            animate={isHovered ? {
-              boxShadow: [
-                `0 0 0px 0px ${edu.color}20`,
-                `0 0 0px 10px ${edu.color}00`
-              ]
-            } : {}}
-            transition={isHovered ? {
-              repeat: Infinity,
-              duration: 1.5,
-              ease: "easeOut"
-            } : {}}
-            style={{ border: `1px solid ${edu.color}` }}
-          />
-
-          <span className="select-none relative z-10">{edu.icon}</span>
-        </motion.div>
-      </div>
-
-      {/* Slide-In Card */}
-      <motion.div
-        initial={{ opacity: 0, x: 50 }}
-        animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
-        transition={{ type: 'spring', damping: 20, stiffness: 110, delay: 0.2 }}
-        whileHover={{
-          y: -5,
-          borderColor: `${edu.color}35`,
-          boxShadow: `0 15px 40px rgba(0,0,0,0.6), 0 0 25px ${edu.color}15`,
-        }}
-        onMouseEnter={() => setHoveredCard(edu.id)}
-        onMouseLeave={() => setHoveredCard(null)}
-        className="flex-grow rounded-[24px] p-6 sm:p-8 bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition-all duration-300 shadow-[0_12px_36px_rgba(0,0,0,0.5)] flex flex-col sm:flex-row sm:items-start justify-between gap-6"
-      >
-        
-        {/* Left side details */}
-        <div className="flex flex-col items-start text-left gap-3.5 flex-grow">
-          
-          {/* Title & Badge */}
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="xs:hidden text-lg">{edu.icon}</span>
-              <h3 className="font-kanit font-bold text-white text-lg sm:text-xl leading-tight uppercase tracking-wide">
-                {edu.degree}
-              </h3>
-            </div>
-            
-            <p className="font-kanit font-light text-xs sm:text-sm text-[#D7E2EA]/75">
-              {edu.institution}
-            </p>
-          </div>
-
-          {/* Highlights pills with sweep hover effect */}
-          <div className="flex flex-wrap gap-1.5 mt-1">
-            {edu.highlights.map((h) => (
-              <div
-                key={h}
-                className="font-mono text-[9px] uppercase tracking-wider px-2.5 py-1 rounded border border-white/8 bg-white/2 text-[#D7E2EA]/50 relative overflow-hidden group/tag cursor-default"
-              >
-                {/* Sweep background element */}
-                <span 
-                  className="absolute inset-0 transform -translate-x-full group-hover/tag:translate-x-0 transition-transform duration-500 ease-out z-0" 
-                  style={{
-                    background: `linear-gradient(90deg, ${edu.color}15, ${edu.color}25)`
-                  }}
-                />
-                
-                {/* Border sweep effect */}
-                <span 
-                  className="absolute inset-0 border border-transparent group-hover/tag:border-current transition-colors duration-500 z-0 rounded"
-                  style={{ color: `${edu.color}50` }}
-                />
-
-                <span className="relative z-10">{h}</span>
-              </div>
-            ))}
-          </div>
-
-        </div>
-
-        {/* Right side scorecard info */}
-        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-4 shrink-0 sm:text-right border-t sm:border-t-0 border-white/5 pt-4 sm:pt-0">
-          
-          {/* Status badge with breathing opacity if Pursuing */}
-          <motion.span
-            className="font-mono text-[9px] uppercase tracking-widest px-2.5 py-0.5 rounded border"
-            animate={edu.status === 'Pursuing' ? {
-              opacity: [0.75, 1, 0.75],
-              boxShadow: [
-                `0 0 5px ${edu.color}10`,
-                `0 0 12px ${edu.color}35`,
-                `0 0 5px ${edu.color}10`
-              ]
-            } : {}}
-            transition={{
-              repeat: Infinity,
-              duration: 2,
-              ease: "easeInOut"
-            }}
-            style={{
-              backgroundColor: `${edu.color}08`,
-              borderColor: `${edu.color}35`,
-              color: edu.color,
-            }}
-          >
-            {edu.status}
-          </motion.span>
-
-          {/* Academic Score / Percentage / CGPA (Counts up when viewed) */}
-          <div className="flex flex-col items-end">
-            <span className="font-mono text-[9px] uppercase tracking-wider text-[#D7E2EA]/40">Score</span>
-            <Counter
-              value={edu.score}
-              suffix={edu.scoreSuffix}
-              decimals={edu.scoreDecimals}
-            />
-          </div>
-
-          {/* Duration date range */}
-          <span className="font-mono text-[9px] uppercase tracking-widest text-[#D7E2EA]/40 mt-1">
-            {edu.duration}
-          </span>
-
-        </div>
-
-      </motion.div>
-    </div>
   );
 };
 

@@ -10,11 +10,12 @@ export default {
         xs: '480px',
       },
       colors: {
-        darkBg: "#020305",
+        darkBg: "#000000",
         accentText: "#D7E2EA",
       },
       fontFamily: {
         kanit: ["Kanit", "sans-serif"],
+        clash: ['"Clash Display"', "sans-serif"],
       },
     },
   },

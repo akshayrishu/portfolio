@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion, type MotionValue } from 'framer-motion';
 import { FadeIn } from '../components/FadeIn';
 
 interface Certificate {
@@ -8,7 +9,6 @@ interface Certificate {
   issuer: string;
   date: string;
   description: string;
-  badge: string;
   color: string;
   glowClass: string;
   image: string;
@@ -23,7 +23,6 @@ const certificates: Certificate[] = [
     date: 'November 22, 2024',
     description:
       'Validated foundational knowledge of AI workloads and considerations for responsible AI implementation on Azure. Covers machine learning, computer vision, natural language processing, and conversational AI services — demonstrating a strong grasp of cloud-based artificial intelligence.',
-    badge: '🤖',
     color: '#0078D4',
     glowClass: 'cert-glow-blue',
     image: '/Screenshot 2026-07-06 055510.webp',
@@ -36,7 +35,6 @@ const certificates: Certificate[] = [
     date: 'June 27, 2025',
     description:
       'Demonstrated core knowledge of cloud concepts and Microsoft Azure services, including compute, networking, storage, and security. This certification confirms a solid understanding of cloud architecture and the ability to navigate the Azure ecosystem with confidence.',
-    badge: '☁️',
     color: '#00B4D8',
     glowClass: 'cert-glow-cyan',
     image: '/Screenshot 2026-07-06 055534.webp',
@@ -49,7 +47,6 @@ const certificates: Certificate[] = [
     date: 'August 14, 2025',
     description:
       'Proven expertise in core data concepts and Azure data services, including relational and non-relational databases, analytics workloads, and data processing. This certification reflects the ability to work with modern data platforms to drive insights and decisions.',
-    badge: '📊',
     color: '#7B2FBE',
     glowClass: 'cert-glow-purple',
     image: '/Screenshot 2026-07-06 055605.webp',
@@ -148,10 +145,146 @@ const Lightbox: React.FC<LightboxProps> = ({ cert, onClose }) => {
   );
 };
 
+/* ─── Stacked Certificate Card (direct sticky sibling) ───────── */
+interface StackedCertCardProps {
+  cert: Certificate;
+  index: number;
+  totalCards: number;
+  stackProgress: MotionValue<number>;
+  shouldReduceMotion: boolean;
+  onSelectImage: (cert: Certificate) => void;
+}
+
+const StackedCertCard: React.FC<StackedCertCardProps> = ({
+  cert,
+  index,
+  totalCards,
+  stackProgress,
+  shouldReduceMotion,
+  onSelectImage,
+}) => {
+  const isLast = index === totalCards - 1;
+  const step = totalCards > 1 ? 1 / (totalCards - 1) : 1;
+  const scaleStart = Math.min(1, index * step + step * 0.2);
+  const targetScale = 1 - (totalCards - 1 - index) * 0.03;
+  const scale = useTransform(
+    stackProgress,
+    [scaleStart, 1],
+    [1, isLast ? 1 : targetScale]
+  );
+
+  const stickyTop = `calc(5rem + ${index * 20}px)`;
+
+  return (
+    <motion.div
+      style={
+        shouldReduceMotion
+          ? { zIndex: index + 1 }
+          : {
+              scale,
+              top: stickyTop,
+              zIndex: index + 1,
+              transformOrigin: 'top center',
+            }
+      }
+      className={`relative w-full ${
+        shouldReduceMotion ? '' : 'lg:sticky'
+      } ${
+        isLast ? 'mb-0' : 'mb-6 sm:mb-8 lg:mb-[24vh]'
+      } rounded-[24px] sm:rounded-[32px] bg-[#000000] will-change-transform`}
+    >
+      <div className={`cert-card ${cert.glowClass} relative w-full rounded-[24px] sm:rounded-[32px] bg-white/5 overflow-hidden`}>
+        <div
+          className="cert-strip absolute top-0 left-0 right-0 h-[2px]"
+          style={{ background: `linear-gradient(90deg, transparent, ${cert.color}, transparent)` }}
+        />
+
+        <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 md:gap-10 p-6 sm:p-8 md:p-10">
+          {/* Number */}
+          <div className="flex-shrink-0 flex flex-row lg:flex-col items-center lg:items-start gap-4 lg:gap-3">
+            <span className="cert-num font-kanit font-black text-[clamp(2.5rem,8vw,100px)] leading-none select-none">
+              {cert.id}
+            </span>
+          </div>
+
+          {/* Text content */}
+          <div className="flex flex-col flex-grow gap-3">
+            <div className="flex items-center gap-2">
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-xs font-kanit font-medium uppercase tracking-widest"
+                style={{ background: `${cert.color}22`, color: cert.color, border: `1px solid ${cert.color}44` }}
+              >
+                <svg width="12" height="12" viewBox="0 0 21 21" fill="none">
+                  <rect x="0" y="0" width="10" height="10" fill="#F25022" />
+                  <rect x="11" y="0" width="10" height="10" fill="#7FBA00" />
+                  <rect x="0" y="11" width="10" height="10" fill="#00A4EF" />
+                  <rect x="11" y="11" width="10" height="10" fill="#FFB900" />
+                </svg>
+                {cert.issuer} Certified
+              </span>
+            </div>
+
+            <div>
+              <p className="font-kanit font-light text-[#D7E2EA]/50 uppercase tracking-widest text-[10px] sm:text-xs mb-1">
+                {cert.subtitle}
+              </p>
+              <h3 className="cert-title font-kanit font-black uppercase tracking-tight text-[clamp(1.4rem,3.5vw,2.8rem)] leading-tight">
+                {cert.title}
+              </h3>
+            </div>
+
+            <p className="font-kanit font-light leading-relaxed text-[#D7E2EA]/55 text-[clamp(0.82rem,1.4vw,1.1rem)] max-w-2xl">
+              {cert.description}
+            </p>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 mt-2 pt-4 border-t border-white/[0.08]">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full" style={{ background: cert.color }} />
+                <span className="font-kanit font-light text-[#D7E2EA]/40 text-xs uppercase tracking-widest">
+                  Issued · {cert.date}
+                </span>
+              </div>
+              <span className="font-kanit font-medium text-[10px] sm:text-xs uppercase tracking-widest px-3 py-1 rounded-full border border-white/10 text-[#D7E2EA]/40">
+                Fundamentals
+              </span>
+            </div>
+          </div>
+
+          {/* Certificate image */}
+          <div className="w-full lg:w-[42%] flex-shrink-0 mt-2 lg:mt-0">
+            <div
+              className="cert-img-wrap w-full rounded-[14px] sm:rounded-[18px] overflow-hidden"
+              style={{ border: `1.5px solid ${cert.color}44` }}
+              onClick={() => onSelectImage(cert)}
+            >
+              <img
+                src={cert.image}
+                alt={`${cert.title} Certificate`}
+                className="w-full h-auto object-cover block"
+                loading="lazy"
+                width="600"
+                height="450"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
 /* ─── Main Section ───────────────────────────────────────────── */
 export const CertificationsSection: React.FC = () => {
   const [lightboxCert, setLightboxCert] = useState<Certificate | null>(null);
   const closeLightbox = useCallback(() => setLightboxCert(null), []);
+  const stackRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = Boolean(useReducedMotion());
+
+  const { scrollYProgress: stackProgress } = useScroll({
+    target: stackRef,
+    offset: ['start start', 'end end'],
+  });
 
   return (
     <>
@@ -172,9 +305,6 @@ export const CertificationsSection: React.FC = () => {
         .cert-img-wrap { transition: transform 0.35s ease; cursor: zoom-in; }
         .cert-img-wrap:hover { transform: scale(1.03); }
 
-        .cert-badge-icon { transition: transform 0.3s ease; }
-        .cert-card:hover .cert-badge-icon { transform: scale(1.12); }
-
         .cert-glow-blue:hover   { box-shadow: 0 0 40px rgba(0,120,212,0.20), 0 0 0 1px rgba(0,120,212,0.35); border-color: rgba(0,120,212,0.35); }
         .cert-glow-cyan:hover   { box-shadow: 0 0 40px rgba(0,180,216,0.20), 0 0 0 1px rgba(0,180,216,0.35); border-color: rgba(0,180,216,0.35); }
         .cert-glow-purple:hover { box-shadow: 0 0 40px rgba(123,47,190,0.20), 0 0 0 1px rgba(123,47,190,0.35); border-color: rgba(123,47,190,0.35); }
@@ -184,121 +314,32 @@ export const CertificationsSection: React.FC = () => {
 
       <section
         id="certifications"
-        className="relative bg-[#0C0C0C] text-[#D7E2EA] w-full rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32 z-40"
+        className="relative bg-[#000000] text-[#D7E2EA] w-full rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] px-5 sm:px-8 md:px-10 py-14 sm:py-16 md:py-20 z-40"
+        // Override global `section { overflow-x: hidden }` so position: sticky pins properly
+        style={{ overflowX: 'clip' }}
       >
-        <div className="pointer-events-none absolute inset-0 rounded-t-[60px] overflow-hidden" aria-hidden>
-          <div style={{
-            position: 'absolute', top: '-10%', left: '50%', transform: 'translateX(-50%)',
-            width: '80%', height: '400px',
-            background: 'radial-gradient(ellipse at center, rgba(0,120,212,0.07) 0%, transparent 70%)',
-          }} />
-        </div>
-
         <div className="max-w-5xl mx-auto w-full flex flex-col relative z-10">
-          <FadeIn delay={0} y={30} className="w-full text-center">
-            <h2 className="hero-heading font-kanit font-black uppercase text-[clamp(2.5rem,10vw,140px)] mb-4 leading-none tracking-tight">
+          <FadeIn delay={0} y={30} className="w-full text-center mb-8 sm:mb-10 md:mb-12">
+            <h2 className="section-title font-kanit uppercase">
               Certified
             </h2>
-            <p className="font-kanit font-light text-[#D7E2EA]/50 uppercase tracking-widest text-xs sm:text-sm mb-16 sm:mb-20 md:mb-28">
-              Microsoft Certified Professional — 3 Credentials Earned
-            </p>
           </FadeIn>
 
-          <div className="w-full flex flex-col gap-6 sm:gap-8">
+          <div ref={stackRef} className="relative w-full flex flex-col">
             {certificates.map((cert, index) => (
-              <FadeIn key={cert.id} delay={index * 0.12} y={40} as="div" className="w-full">
-                <div className={`cert-card ${cert.glowClass} relative w-full rounded-[24px] sm:rounded-[32px] bg-white/5 overflow-hidden`}>
-                  <div
-                    className="cert-strip absolute top-0 left-0 right-0 h-[2px]"
-                    style={{ background: `linear-gradient(90deg, transparent, ${cert.color}, transparent)` }}
-                  />
-
-                  <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 md:gap-10 p-6 sm:p-8 md:p-10">
-                    {/* Number + Badge */}
-                    <div className="flex-shrink-0 flex flex-row lg:flex-col items-center lg:items-start gap-4 lg:gap-3">
-                      <span className="cert-num font-kanit font-black text-[clamp(2.5rem,8vw,100px)] leading-none select-none">
-                        {cert.id}
-                      </span>
-                      <div
-                        className="cert-badge-icon w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0"
-                        style={{ background: `${cert.color}22`, border: `1px solid ${cert.color}44` }}
-                      >
-                        {cert.badge}
-                      </div>
-                    </div>
-
-                    {/* Text content */}
-                    <div className="flex flex-col flex-grow gap-3">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-xs font-kanit font-medium uppercase tracking-widest"
-                          style={{ background: `${cert.color}22`, color: cert.color, border: `1px solid ${cert.color}44` }}
-                        >
-                          <svg width="12" height="12" viewBox="0 0 21 21" fill="none">
-                            <rect x="0" y="0" width="10" height="10" fill="#F25022" />
-                            <rect x="11" y="0" width="10" height="10" fill="#7FBA00" />
-                            <rect x="0" y="11" width="10" height="10" fill="#00A4EF" />
-                            <rect x="11" y="11" width="10" height="10" fill="#FFB900" />
-                          </svg>
-                          {cert.issuer} Certified
-                        </span>
-                      </div>
-
-                      <div>
-                        <p className="font-kanit font-light text-[#D7E2EA]/50 uppercase tracking-widest text-[10px] sm:text-xs mb-1">
-                          {cert.subtitle}
-                        </p>
-                        <h3 className="cert-title font-kanit font-black uppercase tracking-tight text-[clamp(1.4rem,3.5vw,2.8rem)] leading-tight">
-                          {cert.title}
-                        </h3>
-                      </div>
-
-                      <p className="font-kanit font-light leading-relaxed text-[#D7E2EA]/55 text-[clamp(0.82rem,1.4vw,1.1rem)] max-w-2xl">
-                        {cert.description}
-                      </p>
-
-                      <div className="flex flex-wrap items-center justify-between gap-3 mt-2 pt-4 border-t border-white/[0.08]">
-                        <div className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full" style={{ background: cert.color }} />
-                          <span className="font-kanit font-light text-[#D7E2EA]/40 text-xs uppercase tracking-widest">
-                            Issued · {cert.date}
-                          </span>
-                        </div>
-                        <span className="font-kanit font-medium text-[10px] sm:text-xs uppercase tracking-widest px-3 py-1 rounded-full border border-white/10 text-[#D7E2EA]/40">
-                          Fundamentals
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Certificate image */}
-                    <div className="w-full lg:w-[42%] flex-shrink-0 mt-2 lg:mt-0">
-                      <div
-                        className="cert-img-wrap w-full rounded-[14px] sm:rounded-[18px] overflow-hidden"
-                        style={{ border: `1.5px solid ${cert.color}44` }}
-                        onClick={() => setLightboxCert(cert)}
-                      >
-                        <img
-                          src={cert.image}
-                          alt={`${cert.title} Certificate`}
-                          className="w-full h-auto object-cover block"
-                          loading="lazy"
-                          width="600"
-                          height="450"
-                          decoding="async"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </FadeIn>
+              <StackedCertCard
+                key={cert.id}
+                cert={cert}
+                index={index}
+                totalCards={certificates.length}
+                stackProgress={stackProgress}
+                shouldReduceMotion={shouldReduceMotion}
+                onSelectImage={setLightboxCert}
+              />
             ))}
           </div>
 
-          <FadeIn delay={0.45} y={20} className="mt-16 sm:mt-20 text-center">
-            <p className="font-kanit font-light text-[#D7E2EA]/30 text-xs sm:text-sm uppercase tracking-widest">
-              All certifications issued by Microsoft · Verified &amp; Active
-            </p>
-          </FadeIn>
+          
         </div>
       </section>
     </>

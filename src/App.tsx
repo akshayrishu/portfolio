@@ -4,12 +4,13 @@ import HeroSection from './sections/HeroSection';
 import { IntroScreen } from './components/IntroScreen';
 
 // Lazy load below-the-fold sections
-const MarqueeSection = lazy(() => import('./sections/MarqueeSection'));
 const AboutSection = lazy(() => import('./sections/AboutSection'));
+const SoftSkillsSection = lazy(() => import('./sections/SoftSkillsSection'));
 const ServicesSection = lazy(() => import('./sections/ServicesSection'));
 const ProjectsSection = lazy(() => import('./sections/ProjectsSection'));
 const CertificationsSection = lazy(() => import('./sections/CertificationsSection'));
 const EducationSection = lazy(() => import('./sections/EducationSection'));
+const ContactSection = lazy(() => import('./sections/ContactSection'));
 const Footer = lazy(() => import('./components/Footer'));
 
 // Fallback skeleton placeholder to prevent layout shifts
@@ -82,23 +83,26 @@ export const App: React.FC = () => {
         />
 
         <Suspense fallback={<SectionFallback />}>
-          {/* 2. Marquee Section */}
-          <MarqueeSection />
-
-          {/* 3. About Section */}
+          {/* 2. About Section */}
           <AboutSection onContactClick={handleContactClick} />
 
-          {/* 4. Education Section */}
-          <EducationSection />
+          {/* 3. Soft Skills Section (Pinned Sequential Text Replacement) */}
+          <SoftSkillsSection />
 
-          {/* 5. Services Section */}
+          {/* 4. Technical Skills (Skill Sphere & Skill Stack) */}
           <ServicesSection />
 
-          {/* 6. Projects Section */}
+          {/* 5. Projects Section */}
           <ProjectsSection />
+
+          {/* 6. Education Section */}
+          <EducationSection />
 
           {/* 7. Certifications Section */}
           <CertificationsSection />
+
+          {/* 8. Contact Section */}
+          <ContactSection />
 
           {/* Footer */}
           <Footer />
