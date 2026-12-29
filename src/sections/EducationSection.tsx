@@ -147,13 +147,13 @@ export const EducationSection: React.FC = () => {
               }}
             >
               {/* Top meta row */}
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#27272A] font-mono text-[10px] uppercase tracking-[0.14em] text-[#FFFFFF]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#27272A] font-kanit font-medium text-[10px] uppercase tracking-[0.14em] text-[#FFFFFF]">
                 <span>{edu.eyebrow}</span>
                 <span>{edu.duration}</span>
               </div>
 
               {/* Index, title & status */}
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap min-[400px]:flex-nowrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <span className="font-kanit font-extrabold text-2xl leading-none text-[#E99543] tabular-nums block mb-1.5">
                     {edu.id}
@@ -163,7 +163,7 @@ export const EducationSection: React.FC = () => {
                   </h3>
                 </div>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FFFFFF] shrink-0 border ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-kanit font-medium text-[9.5px] uppercase tracking-[0.14em] text-[#FFFFFF] shrink-0 border ${
                     edu.statusDone
                       ? 'border-[#27272A] bg-[#0D0D10]'
                       : 'border-white/35 bg-white/[0.05]'
@@ -181,19 +181,19 @@ export const EducationSection: React.FC = () => {
                     {edu.degree}
                   </p>
                 )}
-                <p className="font-kanit font-light text-sm leading-snug text-[#FFFFFF]">
+                <p className="font-kanit font-medium text-sm leading-snug text-[#FFFFFF]">
                   {edu.institution}
                 </p>
               </div>
 
               {/* Animated Score */}
               <div className="flex flex-col gap-1 py-3 border-y border-[#27272A]">
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
+                <span className="font-kanit font-medium text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
                   Academic Score
                 </span>
                 <div className="flex items-baseline gap-2">
                   <MobileScoreCounter value={edu.score} decimals={edu.decimals} />
-                  <span className="font-mono text-xs uppercase tracking-[0.12em] font-semibold text-[#FFFFFF]">
+                  <span className="font-kanit text-xs uppercase tracking-[0.12em] font-semibold text-[#FFFFFF]">
                     {edu.unit}
                   </span>
                 </div>
@@ -202,10 +202,10 @@ export const EducationSection: React.FC = () => {
               {/* Specialization or Subjects */}
               {edu.extraLabel && edu.extraValue && (
                 <div className="flex flex-col gap-1">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
+                  <span className="font-kanit font-medium text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
                     {edu.extraLabel}
                   </span>
-                  <span className="font-mono text-xs uppercase tracking-[0.1em] leading-relaxed text-[#FFFFFF]">
+                  <span className="font-kanit font-medium text-xs uppercase tracking-[0.1em] leading-relaxed text-[#FFFFFF]">
                     {edu.extraValue}
                   </span>
                 </div>
@@ -213,14 +213,14 @@ export const EducationSection: React.FC = () => {
 
               {edu.subjects && (
                 <div className="flex flex-col gap-2">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
+                  <span className="font-kanit font-medium text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
                     Subjects
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {edu.subjects.map((subj) => (
                       <span
                         key={subj}
-                        className="px-2.5 py-1 rounded-full border border-[#27272A] bg-[#0D0D10] font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#FFFFFF]"
+                        className="px-2.5 py-1 rounded-full border border-[#27272A] bg-[#0D0D10] font-kanit font-medium text-[9.5px] uppercase tracking-[0.1em] text-[#FFFFFF]"
                       >
                         {subj}
                       </span>

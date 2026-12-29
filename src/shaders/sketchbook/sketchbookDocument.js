@@ -12,6 +12,9 @@ export const CANONICAL_SKETCHBOOK_HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Education</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg-main:#000000;
@@ -20,9 +23,9 @@ export const CANONICAL_SKETCHBOOK_HTML = `<!doctype html>
   --ink:#FFFFFF;
   --accent:#E99543;
   --border:#27272A;
-  --display:Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
-  --font:Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+  --display:'Kanit',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --font:'Kanit',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --mono:'Kanit',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --track-caps:.22em;
 }
 *{box-sizing:border-box}
@@ -272,11 +275,11 @@ button{font:inherit;color:inherit}
   letter-spacing:.26em;text-transform:uppercase;color:var(--ink);margin:0;
 }
 .ed-degree{
-  font-size:clamp(10.5px,1.4vw,16px);font-weight:600;
-  line-height:1.4;color:var(--ink);margin:0;
+  font-size:clamp(10.5px,1.4vw,16px);font-weight:500;
+  line-height:1.45;color:var(--ink);margin:0;
 }
 .ed-institution{
-  font-size:clamp(9.5px,1.2vw,14px);font-weight:400;
+  font-size:clamp(9.5px,1.2vw,14px);font-weight:500;
   line-height:1.45;color:var(--ink);margin:0;
 }
 .ed-index-num{
@@ -373,72 +376,6 @@ button{font:inherit;color:inherit}
   margin-top:clamp(6px,1vw,14px);
 }
 
-/* ---------------- movable magnifying glass loupe (neutral white/grey ring) ---------------- */
-.loupe{
-  position:absolute;left:0;top:0;
-  width:var(--lr,210px);height:var(--lr,210px);
-  pointer-events:none;z-index:80;opacity:0;
-  transition:opacity .2s ease;will-change:transform;
-}
-.loupe.on{opacity:1}
-.loupe.held .ring{cursor:grabbing}
-.loupe .ring{
-  position:absolute;inset:0;border-radius:50%;
-  pointer-events:auto;cursor:grab;
-  padding:calc(var(--lr,210px) * .055);
-  box-shadow:
-    0 2px 6px rgba(0,0,0,.65),
-    0 12px 24px rgba(0,0,0,.55),
-    0 28px 44px rgba(0,0,0,.45);
-}
-/* neutral white/grey metallic annulus bezel */
-.loupe .ring:before{
-  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:linear-gradient(146deg,
-    #d4d4d8 0%,#71717a 20%,#18181b 46%,#52525b 68%,#f4f4f5 88%,#3f3f46 100%);
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.45),
-    inset 0 -2px 3px rgba(0,0,0,.85);
-  -webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,transparent 0 88.2%,#000 89.8% 100%);
-  mask-image:radial-gradient(circle closest-side at 50% 50%,transparent 0 88.2%,#000 89.8% 100%);
-}
-.loupe .grip{
-  position:absolute;left:50%;top:50%;
-  width:calc(var(--lr,210px) * .68);height:calc(var(--lr,210px) * .115);
-  transform-origin:0 50%;
-  transform:rotate(40deg) translate(calc(var(--lr,210px) * .33),-50%);
-  border-radius:calc(var(--lr,210px) * .06);
-  pointer-events:auto;cursor:grab;
-  background:
-    linear-gradient(180deg,rgba(255,255,255,.16) 0 14%,rgba(255,255,255,0) 44%,rgba(0,0,0,.45) 100%),
-    linear-gradient(90deg,#52525b 0 16%,#27272a 16% 24%,#09090b 24% 88%,#27272a 88% 100%);
-  box-shadow:0 8px 18px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);
-}
-.lens{
-  position:relative;display:block;width:100%;height:100%;border-radius:50%;
-  overflow:hidden;
-  box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.28),
-    inset 0 4px 12px rgba(0,0,0,.55),
-    inset 0 -6px 16px rgba(255,255,255,.06);
-}
-.lens:before,.lens:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none}
-.lens:before{
-  z-index:1;
-  background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.28) 100%);
-}
-.lens:after{
-  z-index:2;
-  background:
-    radial-gradient(36% 26% at 29% 19%,rgba(255,255,255,.22),rgba(255,255,255,0) 76%),
-    radial-gradient(24% 16% at 74% 86%,rgba(255,255,255,.08),rgba(255,255,255,0) 80%);
-}
-.zoomwrap{
-  position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:0;
-}
-.zoominner{position:absolute;inset:0;transform-origin:0 0}
-@media (pointer:coarse){.loupe{display:none}}
-
 /* interactive turn zones */
 .sb-zone{position:absolute;top:0;bottom:0;border:0;background:transparent;cursor:grab;z-index:60;-webkit-tap-highlight-color:transparent}
 .sb-zone:active{cursor:grabbing}
@@ -488,8 +425,6 @@ button{font:inherit;color:inherit}
             <div class="sb-cast hair" aria-hidden="true"></div>
             <div class="sb-book" id="sbBook"></div>
           </div>
-          <div class="zoomwrap" id="zoomWrap" aria-hidden="true"><div class="zoominner" id="zoomInner"></div></div>
-          <div class="loupe" id="loupe"><span class="grip"></span><span class="ring"><span class="lens" id="loupeLens"></span></span></div>
         </div>
         <button class="sb-arrow right" id="sbRight" aria-label="next page">
           <svg viewBox="0 0 14 44" width="14" height="44" fill="none" aria-hidden="true"><polyline points="3,3 11,22 3,41" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -833,9 +768,14 @@ const PAGE_META = [
   },
 ];
 
-const SANS = 'Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif';
-const MONO = 'ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace';
+const SANS = "'Kanit',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+const MONO = "'Kanit',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
 const texCache = new Array(M).fill(null);
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    for (let i = 0; i < texCache.length; i++) texCache[i] = null;
+  });
+}
 
 function drawWrapText(ctx, text, x, y, maxW, lineH) {
   const words = text.split(' ');
@@ -1179,8 +1119,6 @@ function paint() {
   book.appendChild(b);
   layout();
   updateNavUI();
-  if (typeof syncZoomLayer === 'function') syncZoomLayer();
-  if (typeof placeLoupe === 'function') placeLoupe();
   if (!turn) runScoreAnim(idx);
 }
 
@@ -1211,8 +1149,7 @@ function tick(now) {
     } else applyTurn(turn.t);
   }
   viewSpring();
-  const lmoved = loupeEase();
-  if ((spring || viewActive || lmoved) && raf === null) raf = requestAnimationFrame(tick);
+  if ((spring || viewActive) && raf === null) raf = requestAnimationFrame(tick);
 }
 function kick() { if (raf === null) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 
@@ -1226,7 +1163,7 @@ function applyView() {
   sb3d.style.setProperty('--rx', view.rx.toFixed(2) + 'deg');
   sb3d.style.setProperty('--ry', view.ry.toFixed(2) + 'deg');
   sb3d.style.setProperty('--zoom', view.z.toFixed(3));
-  if (view.z !== lastZ) { lastZ = view.z; if (typeof placeLoupe === 'function') placeLoupe(); }
+  if (view.z !== lastZ) { lastZ = view.z; }
 }
 function viewSpring() {
   const e = 0.14;
@@ -1258,9 +1195,9 @@ addEventListener('pointermove', e => {
   if (e.pointerType === 'touch') return;
   tiltTo(e.clientX, e.clientY);
 }, { passive: true });
-addEventListener('pointerout', e => { if (!e.relatedTarget) { setView(0, 0, view.tz); returnLoupeHome(); } });
-addEventListener('blur', () => { setView(0, 0, view.tz); returnLoupeHome(); });
-stage.addEventListener('pointerleave', () => { setView(0, 0, view.tz); returnLoupeHome(); });
+addEventListener('pointerout', e => { if (!e.relatedTarget) { setView(0, 0, view.tz); } });
+addEventListener('blur', () => { setView(0, 0, view.tz); });
+stage.addEventListener('pointerleave', () => { setView(0, 0, view.tz); });
 stage.addEventListener('dblclick', () => setView(view.trx, view.try_, 1));
 
 /* ------------------------------------------------------- pointer work */
@@ -1314,7 +1251,6 @@ function startTurn(dir, t) {
   cancelScoreAnim();
   spring = null;
   if (turn) { idx = turn.to; turn = null; }
-  returnLoupeHome();
   const from = idx;
   const nextTo = dir === 'next' ? from + 1 : from - 1;
   if (nextTo < 0 || nextTo >= M) return;
@@ -1348,120 +1284,11 @@ addEventListener('keydown', e => {
   step(e.key === 'ArrowRight' ? 'next' : 'prev');
 });
 
-/* --------------------------------------------------- loupe (auto-returns smoothly) */
-const loupe = document.getElementById('loupe');
-const zoomWrap = document.getElementById('zoomWrap');
-const zoomInner = document.getElementById('zoomInner');
-const MAG = 2.3;
-let lx = null, ly = null, lgrab = null, lTarget = null;
-let loupeIdleTimer = null;
-
-function loupeSize() { return Math.round(Math.max(145, Math.min(220, book.clientWidth * 0.21))); }
-function bookBox() { return { x: 0, y: 0, w: book.clientWidth, h: book.clientHeight }; }
-function loupeHome() {
-  const b = bookBox();
-  return { x: b.x + b.w * 0.89, y: b.y + b.h * 0.84 };
-}
-function restLoupe() {
-  const home = loupeHome();
-  lx = home.x;
-  ly = home.y;
-  lTarget = null;
-  placeLoupe();
-}
-function returnLoupeHome() {
-  if (lgrab || lx === null) return;
-  const home = loupeHome();
-  if (Math.hypot(home.x - lx, home.y - ly) < 1) return;
-  lTarget = home;
-  kick();
-}
-function syncZoomLayer() {
-  zoomInner.textContent = '';
-  for (const c of book.children) {
-    if (c.classList.contains('sb-zone') || c.classList.contains('curl')) continue;
-    zoomInner.appendChild(c.cloneNode(true));
-  }
-}
-function placeLoupe() {
-  if (lx === null) return;
-  const B = bookBox(), bw = B.w, bh = B.h;
-  if (!bw) return;
-  const R = loupeSize() / 2, bez = R * 2 * 0.055;
-  loupe.style.setProperty('--lr', R * 2 + 'px');
-  loupe.style.transform = 'translate3d(' + (lx - R).toFixed(1) + 'px,' + (ly - R).toFixed(1) + 'px,0)';
-  loupe.classList.add('on');
-
-  const z = view.z, cx = bw / 2, cy = bh / 2;
-  const x0 = cx + (0 - cx) * z, x1 = cx + (bw - cx) * z;
-  const y0 = cy + (0 - cy) * z, y1 = cy + (bh - cy) * z;
-  const nx = Math.max(x0, Math.min(lx, x1));
-  const ny = Math.max(y0, Math.min(ly, y1));
-  const inside = (lx > x0 && lx < x1 && ly > y0 && ly < y1)
-    ? Math.min(lx - x0, x1 - lx, ly - y0, y1 - ly)
-    : -Math.hypot(lx - nx, ly - ny);
-  const k = Math.max(0, Math.min(1, (inside + R * 0.35) / (R * 0.5)));
-
-  zoomWrap.style.opacity = k.toFixed(3);
-  if (k <= 0.002) return;
-  const r = (R - bez).toFixed(1);
-  const mask = 'radial-gradient(circle ' + r + 'px at ' + lx.toFixed(1) + 'px ' + ly.toFixed(1) + 'px,#000 calc(100% - 1px),transparent 100%)';
-  zoomWrap.style.webkitMaskImage = mask;
-  zoomWrap.style.maskImage = mask;
-  const px = cx + (lx - cx) / z, py = cy + (ly - cy) / z, s = MAG * z;
-  zoomInner.style.transform = 'translate(' + (lx - px * s).toFixed(1) + 'px,' + (ly - py * s).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
-}
-function loupeEase() {
-  if (!lTarget) return false;
-  if (lgrab) { lTarget = null; return false; }
-  const dx = lTarget.x - lx, dy = lTarget.y - ly;
-  if (Math.abs(dx) < 0.8 && Math.abs(dy) < 0.8) {
-    lx = lTarget.x; ly = lTarget.y; lTarget = null;
-    placeLoupe();
-    return false;
-  }
-  lx += dx * 0.34;
-  ly += dy * 0.34;
-  placeLoupe();
-  return true;
-}
-function scheduleLoupeReturn() {
-  clearTimeout(loupeIdleTimer);
-  returnLoupeHome();
-}
-loupe.addEventListener('pointerdown', e => {
-  if (e.button !== 0) return;
-  e.preventDefault(); e.stopPropagation();
-  clearTimeout(loupeIdleTimer);
-  lTarget = null;
-  lgrab = { cx: e.clientX, cy: e.clientY, lx0: lx, ly0: ly };
-  loupe.classList.add('held');
-  loupe.setPointerCapture(e.pointerId);
-  hideHint();
-});
-loupe.addEventListener('pointermove', e => {
-  if (!lgrab) return;
-  const b = bookBox(), R = loupeSize() / 2;
-  lx = Math.max(b.x - R * 0.5, Math.min(b.x + b.w + R * 0.5, lgrab.lx0 + (e.clientX - lgrab.cx)));
-  ly = Math.max(b.y - R * 0.5, Math.min(b.y + b.h + R * 0.7, lgrab.ly0 + (e.clientY - lgrab.cy)));
-  placeLoupe();
-});
-function dropLoupe() {
-  if (!lgrab) return;
-  lgrab = null;
-  loupe.classList.remove('held');
-  scheduleLoupeReturn();
-}
-loupe.addEventListener('pointerup', dropLoupe);
-loupe.addEventListener('pointercancel', dropLoupe);
-addEventListener('resize', () => { lx = null; restLoupe(); });
-
 /* ------------------------------------------------------------- boot */
 (function boot() {
   idx = 0;
   paint();
   applyView();
-  restLoupe();
   const warm = () => { for (let i = 0; i < M; i++) getSpreadTex(i); };
   if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 600 });
   else setTimeout(warm, 80);

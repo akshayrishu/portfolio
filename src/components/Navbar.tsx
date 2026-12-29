@@ -1,24 +1,39 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  Award,
+  Cpu,
+  FileText,
+  FolderGit2,
+  GraduationCap,
+  Home,
+  Mail,
+  Menu,
+  Sparkles,
+  UserRound,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 
-interface NavLinkItem {
+interface NavItem {
   label: string;
   target: string;
+  icon: LucideIcon;
 }
 
-const NAV_LINKS: NavLinkItem[] = [
-  { label: 'Home', target: '#hero' },
-  { label: 'About', target: '#about' },
-  { label: 'Soft Skills', target: '#soft-skills' },
-  { label: 'Technical Skills', target: '#services' },
-  { label: 'Projects', target: '#projects' },
-  { label: 'Education', target: '#education' },
-  { label: 'Certificates', target: '#certifications' },
-  { label: 'Contact', target: '#contact' },
+const NAV_ITEMS: NavItem[] = [
+  { label: 'Home', target: '#hero', icon: Home },
+  { label: 'About', target: '#about', icon: UserRound },
+  { label: 'Soft Skills', target: '#soft-skills', icon: Sparkles },
+  { label: 'Technical Skills', target: '#services', icon: Cpu },
+  { label: 'Projects', target: '#projects', icon: FolderGit2 },
+  { label: 'Education', target: '#education', icon: GraduationCap },
+  { label: 'Certificates', target: '#certifications', icon: Award },
+  { label: 'Contact', target: '#contact', icon: Mail },
 ];
 
-const NAVBAR_OFFSET = 76;
+const SLOT_PERCENT = 100 / NAV_ITEMS.length;
+const NAVBAR_OFFSET = 86;
 
 interface NavbarProps {
   onResumeClick?: () => void;
@@ -26,247 +41,734 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = () => {
   const shouldReduceMotion = Boolean(useReducedMotion());
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState<string>('Home');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [travelSkew, setTravelSkew] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const clickLockRef = useRef<number | null>(null);
+  const skewTimerRef = useRef<number | null>(null);
+  const prevIndexRef = useRef(0);
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Track scroll position for morphing header AND accurate active-section spy.
-  // Queries sections dynamically on each scroll frame so React.lazy() sections
-  // mounted inside <Suspense> are ALWAYS detected, regardless of section height.
+  // Lock background scrolling & allow Escape to close when the mobile menu is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 640) setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileMenuOpen]);
+
+  // Subtle tilt/stretch pulse whenever the spotlight travels to a new slot
+  useEffect(() => {
+    const delta = activeIndex - prevIndexRef.current;
+    prevIndexRef.current = activeIndex;
+    if (shouldReduceMotion || delta === 0) return;
+
+    const direction = delta > 0 ? -1 : 1;
+    const mag = Math.min(7, Math.abs(delta) * 2.2);
+    setTravelSkew(direction * mag);
+
+    if (skewTimerRef.current !== null) window.clearTimeout(skewTimerRef.current);
+    skewTimerRef.current = window.setTimeout(() => {
+      setTravelSkew(0);
+      skewTimerRef.current = null;
+    }, 240);
+  }, [activeIndex, shouldReduceMotion]);
+
+  // Dynamic rAF-throttled scroll-spy (handles React.lazy() sections & tall pinned sections)
   useEffect(() => {
     let rafId: number | null = null;
 
     const updateFromScroll = () => {
       rafId = null;
-      const y = window.scrollY;
-      setScrolled(y > 60);
-
       if (clickLockRef.current !== null) return;
 
+      const y = window.scrollY;
       if (y < 80) {
-        setActiveNav((prev) => (prev === 'Home' ? prev : 'Home'));
+        setActiveIndex((prev) => (prev === 0 ? prev : 0));
         return;
       }
 
       const docHeight = document.documentElement.scrollHeight;
       if (window.innerHeight + y >= docHeight - 100) {
-        setActiveNav((prev) => (prev === 'Contact' ? prev : 'Contact'));
+        const last = NAV_ITEMS.length - 1;
+        setActiveIndex((prev) => (prev === last ? prev : last));
         return;
       }
 
       const probeY = y + Math.min(window.innerHeight * 0.35, 280);
-      let current = 'Home';
+      let currentIdx = 0;
 
-      for (const link of NAV_LINKS) {
-        const el = document.querySelector(link.target);
+      for (let i = 0; i < NAV_ITEMS.length; i++) {
+        const el = document.querySelector(NAV_ITEMS[i].target);
         if (!el) continue;
         const top = el.getBoundingClientRect().top + y;
         if (top <= probeY) {
-          current = link.label;
+          currentIdx = i;
         }
       }
 
-      setActiveNav((prev) => (prev === current ? prev : current));
+      setActiveIndex((prev) => (prev === currentIdx ? prev : currentIdx));
     };
 
-    const scheduleUpdate = () => {
+    const schedule = () => {
       if (rafId === null) {
         rafId = window.requestAnimationFrame(updateFromScroll);
       }
     };
 
     updateFromScroll();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
     };
   }, []);
 
-  // Clean up click-lock timeout on unmount
   useEffect(() => {
     return () => {
-      if (clickLockRef.current !== null) {
-        window.clearTimeout(clickLockRef.current);
-      }
+      if (clickLockRef.current !== null) window.clearTimeout(clickLockRef.current);
+      if (skewTimerRef.current !== null) window.clearTimeout(skewTimerRef.current);
     };
   }, []);
 
-  // Lock body scroll & close mobile menu on Escape
-  useEffect(() => {
-    if (!menuOpen) return;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [menuOpen]);
+  const navigateTo = useCallback(
+    (index: number) => {
+      const item = NAV_ITEMS[index];
+      if (!item) return;
 
-  const scrollToTarget = useCallback(
-    (link: NavLinkItem) => {
-      setActiveNav(link.label);
-      setMenuOpen(false);
+      setActiveIndex(index);
+      setMobileMenuOpen(false);
 
-      if (clickLockRef.current !== null) {
-        window.clearTimeout(clickLockRef.current);
-      }
+      if (clickLockRef.current !== null) window.clearTimeout(clickLockRef.current);
       clickLockRef.current = window.setTimeout(() => {
         clickLockRef.current = null;
       }, 750);
 
       const behavior: ScrollBehavior = shouldReduceMotion ? 'auto' : 'smooth';
 
-      if (link.target === '#hero') {
+      if (item.target === '#hero') {
         window.scrollTo({ top: 0, behavior });
         return;
       }
 
-      const targetEl = document.querySelector(link.target);
+      const targetEl = document.querySelector(item.target);
       if (targetEl) {
-        const top =
-          targetEl.getBoundingClientRect().top + window.scrollY - NAVBAR_OFFSET;
+        const top = targetEl.getBoundingClientRect().top + window.scrollY - NAVBAR_OFFSET;
         window.scrollTo({ top: Math.max(0, top), behavior });
       }
     },
     [shouldReduceMotion]
   );
 
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent, index: number) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const next = (index + 1) % NAV_ITEMS.length;
+        navigateTo(next);
+        buttonRefs.current[next]?.focus();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const prev = (index - 1 + NAV_ITEMS.length) % NAV_ITEMS.length;
+        navigateTo(prev);
+        buttonRefs.current[prev]?.focus();
+      }
+    },
+    [navigateTo]
+  );
+
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-[100] pointer-events-none flex justify-center transition-[padding] duration-300 ease-out ${
-        scrolled ? 'px-3 sm:px-5 pt-3 sm:pt-3.5' : 'px-4 sm:px-6 lg:px-10 pt-4 sm:pt-5'
-      }`}
-    >
-      <nav
-        aria-label="Primary navigation"
-        className={`pointer-events-auto w-full flex items-center justify-end xl:grid xl:grid-cols-[1fr_auto_1fr] transition-[max-width,padding,background-color,border-color,box-shadow,border-radius] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          scrolled
-            ? 'max-w-[1160px] px-4 sm:px-5 xl:px-6 py-2 rounded-full bg-[#0A0A0C]/88 border border-white/[0.14] shadow-[0_14px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl'
-            : 'max-w-[1440px] px-2 sm:px-3 xl:px-4 py-2 rounded-full bg-transparent border border-transparent shadow-none'
-        }`}
-      >
-        {/* Left spacer on desktop to keep links centered */}
-        <div className="hidden xl:block" aria-hidden="true" />
+    <header className="psn-header">
+      <style>{`
+        .psn-header {
+          position: fixed;
+          top: 14px;
+          left: 0;
+          right: 0;
+          z-index: 100;
+          display: flex;
+          justify-content: center;
+          padding: 0 8px;
+          pointer-events: none;
+        }
 
-        {/* Center: Desktop Horizontal Links (all 8 exact labels) */}
-        <ul className="hidden xl:flex items-center gap-1 2xl:gap-2.5 list-none m-0 p-0">
-          {NAV_LINKS.map((link) => {
-            const isActive = activeNav === link.label;
-            return (
-              <li key={link.label} className="shrink-0">
-                <a
-                  href={link.target}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToTarget(link);
+        .psn-dock {
+          pointer-events: auto;
+          position: relative;
+          display: flex;
+          align-items: center;
+          width: min(610px, calc(100vw - 16px));
+          height: 68px;
+          border-radius: 22px;
+          background: rgba(10, 10, 10, 0.42);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          box-shadow:
+            0 18px 46px rgba(0, 0, 0, 0.62),
+            0 0 28px rgba(233, 149, 67, 0.08),
+            inset 0 1px 0 rgba(255, 255, 255, 0.12),
+            inset 0 -1px 0 rgba(233, 149, 67, 0.08);
+          backdrop-filter: blur(16px) saturate(140%);
+          -webkit-backdrop-filter: blur(16px) saturate(140%);
+          overflow: visible;
+        }
+
+        .psn-track {
+          position: relative;
+          flex: 1 1 auto;
+          display: grid;
+          grid-template-columns: repeat(${NAV_ITEMS.length}, minmax(0, 1fr));
+          height: 100%;
+          border-radius: 22px 0 0 22px;
+          overflow: hidden;
+        }
+
+        /* Exactly ONE moving overhead spotlight cone + orange top indicator bar */
+        .psn-spotlight-slot {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          width: ${SLOT_PERCENT}%;
+          pointer-events: none;
+          z-index: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          will-change: left, transform;
+        }
+
+        .psn-indicator {
+          width: min(46px, 72%);
+          height: 5px;
+          border-radius: 0 0 6px 6px;
+          background: #E99543;
+          box-shadow:
+            0 0 12px rgba(233, 149, 67, 0.9),
+            0 2px 20px rgba(233, 149, 67, 0.45);
+          flex-shrink: 0;
+        }
+
+        .psn-cone {
+          position: relative;
+          width: 100%;
+          flex: 1 1 auto;
+          margin-top: -1px;
+          background: linear-gradient(
+            180deg,
+            rgba(233, 149, 67, 0.30) 0%,
+            rgba(233, 149, 67, 0.11) 48%,
+            rgba(233, 149, 67, 0.015) 100%
+          );
+          clip-path: polygon(26% 0%, 74% 0%, 100% 100%, 0% 100%);
+        }
+
+        .psn-cone::after {
+          content: '';
+          position: absolute;
+          left: 12%;
+          right: 12%;
+          bottom: -8px;
+          height: 22px;
+          border-radius: 50%;
+          background: rgba(233, 149, 67, 0.22);
+          filter: blur(10px);
+          pointer-events: none;
+        }
+
+        .psn-btn {
+          position: relative;
+          z-index: 2;
+          appearance: none;
+          background: transparent;
+          border: 0;
+          padding: 0;
+          margin: 0;
+          min-width: 0;
+          min-height: 0;
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          color: #707070;
+          transition: color 220ms ease;
+          -webkit-tap-highlight-color: transparent;
+          outline: none;
+        }
+
+        .psn-btn:hover {
+          color: #E99543;
+        }
+
+        .psn-btn[aria-current="page"] {
+          color: #FFFFFF;
+        }
+
+        .psn-btn:focus-visible {
+          box-shadow: inset 0 0 0 2px rgba(233, 149, 67, 0.55);
+          border-radius: 14px;
+        }
+
+        .psn-divider {
+          width: 1px;
+          height: 30px;
+          background: rgba(255, 255, 255, 0.10);
+          flex-shrink: 0;
+        }
+
+        .psn-resume {
+          position: relative;
+          z-index: 2;
+          min-width: 0;
+          min-height: 0;
+          height: 100%;
+          padding: 0 15px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          color: #E99543;
+          font-family: 'Kanit', sans-serif;
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          text-decoration: none;
+          white-space: nowrap;
+          border-radius: 0 22px 22px 0;
+          transition: color 220ms ease, background-color 220ms ease;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .psn-resume:hover {
+          color: #FFFFFF;
+          background: rgba(233, 149, 67, 0.12);
+        }
+
+        .psn-resume:focus-visible {
+          outline: 2px solid rgba(233, 149, 67, 0.6);
+          outline-offset: -3px;
+        }
+
+        .psn-tooltip-layer {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          grid-template-columns: repeat(${NAV_ITEMS.length}, minmax(0, 1fr));
+          margin-right: 1px;
+          pointer-events: none;
+        }
+
+        .psn-tooltip-cell {
+          position: relative;
+          height: 100%;
+        }
+
+        .psn-tooltip {
+          position: absolute;
+          top: calc(100% + 10px);
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 4px 10px;
+          border-radius: 999px;
+          background: rgba(10, 10, 10, 0.62);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: 1px solid rgba(233, 149, 67, 0.30);
+          color: #FFFFFF;
+          font-family: 'Kanit', sans-serif;
+          font-size: 10px;
+          font-weight: 500;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          white-space: nowrap;
+          pointer-events: none;
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
+          z-index: 20;
+        }
+
+        .psn-mobile-bar,
+        .psn-mobile-backdrop,
+        .psn-mobile-drawer {
+          display: none;
+        }
+
+        @media (max-width: 640px) {
+          .psn-header {
+            top: 10px;
+            padding: 0 10px;
+          }
+          .psn-dock {
+            display: none;
+          }
+          .psn-mobile-bar {
+            pointer-events: auto;
+            width: 100%;
+            max-width: 440px;
+            height: 52px;
+            padding: 0 6px 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-radius: 18px;
+            background: rgba(10, 10, 10, 0.56);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow:
+              0 14px 36px rgba(0, 0, 0, 0.65),
+              0 0 22px rgba(233, 149, 67, 0.08),
+              inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px) saturate(140%);
+            -webkit-backdrop-filter: blur(16px) saturate(140%);
+          }
+          .psn-mobile-current {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            color: #FFFFFF;
+            font-family: 'Kanit', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .psn-mobile-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+          }
+          .psn-mobile-resume {
+            min-width: 44px;
+            min-height: 44px;
+            padding: 0 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            border-radius: 12px;
+            color: #E99543;
+            font-family: 'Kanit', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: background-color 200ms ease, color 200ms ease;
+            -webkit-tap-highlight-color: transparent;
+          }
+          .psn-mobile-resume:hover {
+            color: #FFFFFF;
+            background: rgba(233, 149, 67, 0.14);
+          }
+          .psn-mobile-toggle {
+            appearance: none;
+            min-width: 44px;
+            min-height: 44px;
+            border: 0;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 200ms ease, color 200ms ease;
+            -webkit-tap-highlight-color: transparent;
+          }
+          .psn-mobile-toggle:hover {
+            background: rgba(233, 149, 67, 0.16);
+            color: #E99543;
+          }
+          .psn-mobile-backdrop {
+            display: block;
+            pointer-events: auto;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.62);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 95;
+          }
+          .psn-mobile-drawer {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            pointer-events: auto;
+            position: fixed;
+            top: 70px;
+            left: 10px;
+            right: 10px;
+            max-width: 440px;
+            max-height: calc(100dvh - 88px);
+            overflow-y: auto;
+            margin: 0 auto;
+            padding: 10px;
+            border-radius: 20px;
+            background: rgba(8, 8, 10, 0.90);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow:
+              0 20px 50px rgba(0, 0, 0, 0.85),
+              0 0 28px rgba(233, 149, 67, 0.10);
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            z-index: 105;
+          }
+          .psn-mobile-item {
+            appearance: none;
+            width: 100%;
+            min-height: 46px;
+            padding: 0 14px;
+            border: 1px solid transparent;
+            border-radius: 13px;
+            background: transparent;
+            color: #D7E2EA;
+            font-family: 'Kanit', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+            -webkit-tap-highlight-color: transparent;
+          }
+          .psn-mobile-item[aria-current="page"] {
+            background: rgba(233, 149, 67, 0.14);
+            border-color: rgba(233, 149, 67, 0.36);
+            color: #FFFFFF;
+          }
+          .psn-mobile-item:active {
+            background: rgba(233, 149, 67, 0.22);
+          }
+          .psn-mobile-item-resume {
+            margin-top: 4px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0 0 13px 13px;
+            color: #E99543;
+            text-decoration: none;
+          }
+        }
+      `}</style>
+
+      <nav className="psn-dock" aria-label="Primary navigation">
+        <div className="psn-track-wrap" style={{ position: 'relative', flex: '1 1 auto', height: '100%' }}>
+          <div className="psn-track">
+            {/* Single moving spotlight cone + orange top indicator */}
+            <motion.div
+              className="psn-spotlight-slot"
+              aria-hidden="true"
+              initial={false}
+              animate={{
+                left: `${activeIndex * SLOT_PERCENT}%`,
+                skewX: travelSkew,
+                scaleX: travelSkew !== 0 ? 1.08 : 1,
+              }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : {
+                      left: { type: 'spring', stiffness: 160, damping: 22, mass: 0.95 },
+                      skewX: { type: 'spring', stiffness: 220, damping: 20 },
+                      scaleX: { type: 'spring', stiffness: 220, damping: 20 },
+                    }
+              }
+            >
+              <span className="psn-indicator" />
+              <span className="psn-cone" />
+            </motion.div>
+
+            {/* Navigation Icon Buttons */}
+            {NAV_ITEMS.map((item, idx) => {
+              const Icon = item.icon;
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={item.label}
+                  ref={(el) => {
+                    buttonRefs.current[idx] = el;
                   }}
+                  type="button"
+                  aria-label={item.label}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`!min-h-0 !min-w-0 relative inline-flex items-center justify-center rounded-full font-kanit font-medium uppercase tracking-[0.06em] whitespace-nowrap transition-[padding,color,font-size] duration-300 ${
-                    scrolled
-                      ? 'px-2.5 xl:px-3 py-1.5 text-[11px] xl:text-[12px]'
-                      : 'px-3 xl:px-3.5 py-1.5 text-[12px] xl:text-[12.5px]'
-                  } ${isActive ? 'text-white' : 'text-white/70 hover:text-white'}`}
+                  onClick={() => navigateTo(idx)}
+                  onKeyDown={(e) => handleKeyDown(e, idx)}
+                  onMouseEnter={() => setHoveredIndex(idx)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  className="psn-btn"
                 >
-                  <span className="relative z-10">{link.label}</span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="active-nav-indicator"
+                  <motion.span
+                    animate={
+                      shouldReduceMotion
+                        ? undefined
+                        : {
+                            y: isActive ? -2 : 0,
+                            scale: isActive ? 1.12 : 1,
+                          }
+                    }
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.88 }}
+                    transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+                    style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <Icon
+                      size={22}
+                      strokeWidth={isActive ? 2.1 : 1.75}
+                      style={{ width: 'clamp(17px, 2.2vw, 22px)', height: 'clamp(17px, 2.2vw, 22px)' }}
                       aria-hidden="true"
-                      transition={
-                        shouldReduceMotion
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 360, damping: 32 }
-                      }
-                      className="absolute left-2.5 right-2.5 bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#F7B267] to-[#E88732]"
                     />
-                  )}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+                  </motion.span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Right: Separate Capsule Resume Button + Tablet/Mobile Toggle */}
-        <div className="flex items-center justify-end gap-2 shrink-0">
+          {hoveredIndex !== null && (
+            <div className="psn-tooltip-layer" aria-hidden="true">
+              {NAV_ITEMS.map((item, idx) => (
+                <div key={item.label} className="psn-tooltip-cell">
+                  {hoveredIndex === idx && (
+                    <span className="psn-tooltip">{item.label}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <span className="psn-divider" aria-hidden="true" />
+
+        {/* Direct Resume PDF Link */}
+        <a
+          href="/resume.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open Resume PDF"
+          title="Open Resume PDF"
+          className="psn-resume"
+        >
+          <FileText size={16} strokeWidth={1.9} aria-hidden="true" />
+          <span className="psn-resume-label">Resume</span>
+        </a>
+      </nav>
+
+      {/* Mobile Floating Translucent Bar + Hamburger Drawer (<= 640px only) */}
+      <div className="psn-mobile-bar" role="navigation" aria-label="Mobile navigation">
+        <span className="psn-mobile-current">
+          {(() => {
+            const ActiveIcon = NAV_ITEMS[activeIndex]?.icon ?? Home;
+            return (
+              <ActiveIcon
+                size={16}
+                strokeWidth={2}
+                style={{ color: '#E99543', flexShrink: 0 }}
+                aria-hidden="true"
+              />
+            );
+          })()}
+          <span>{NAV_ITEMS[activeIndex]?.label ?? 'Home'}</span>
+        </span>
+
+        <div className="psn-mobile-actions">
           <a
             href="/resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => setMenuOpen(false)}
-            className={`!min-h-0 !min-w-0 inline-flex items-center justify-center rounded-full border font-kanit font-medium uppercase tracking-[0.1em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
-              scrolled
-                ? 'px-4 sm:px-5 py-1.5 text-[11px] sm:text-xs bg-white/[0.06] border-white/20 text-white hover:border-[#E88732]/75 hover:bg-[#E88732]/15'
-                : 'px-5 sm:px-6 py-2 text-[11px] sm:text-xs bg-[#0A0A0C]/75 border-white/15 text-white/95 hover:text-white hover:border-[#E88732]/70 backdrop-blur-md'
-            }`}
+            aria-label="Open Resume PDF"
+            className="psn-mobile-resume"
           >
-            Resume
+            <FileText size={15} strokeWidth={1.9} aria-hidden="true" />
+            <span>CV</span>
           </a>
 
           <button
             type="button"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            aria-controls="compact-nav-menu"
-            className="xl:hidden !min-h-0 !min-w-0 w-9 h-9 inline-flex items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white hover:border-[#E88732]/65 transition-colors duration-200 cursor-pointer"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="psn-mobile-drawer"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="psn-mobile-toggle"
           >
-            {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileMenuOpen ? (
+              <X size={20} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Menu size={20} strokeWidth={2} aria-hidden="true" />
+            )}
           </button>
         </div>
-      </nav>
+      </div>
 
-      {/* Tablet / Mobile Accessible Dropdown Menu */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            id="compact-nav-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation menu"
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -10, scale: 0.98 }}
+      {mobileMenuOpen && (
+        <>
+          <div
+            className="psn-mobile-backdrop"
+            aria-hidden="true"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <motion.nav
+            id="psn-mobile-drawer"
+            aria-label="Mobile navigation menu"
+            className="psn-mobile-drawer"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="xl:hidden pointer-events-auto fixed top-[72px] left-3 right-3 sm:left-5 sm:right-5 max-w-md ml-auto rounded-2xl border border-white/[0.14] bg-[#0A0A0C]/95 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-3 flex flex-col gap-1 z-[110]"
+            transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
-            {NAV_LINKS.map((link) => {
-              const isActive = activeNav === link.label;
+            {NAV_ITEMS.map((item, idx) => {
+              const Icon = item.icon;
+              const isActive = idx === activeIndex;
               return (
-                <a
-                  key={link.label}
-                  href={link.target}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToTarget(link);
-                  }}
+                <button
+                  key={item.label}
+                  type="button"
                   aria-current={isActive ? 'page' : undefined}
-                  className={`!min-h-0 !min-w-0 flex items-center justify-between px-4 py-2.5 rounded-xl font-kanit font-medium uppercase tracking-[0.08em] text-xs transition-colors duration-200 ${
-                    isActive
-                      ? 'bg-[#E88732]/15 text-white border border-[#E88732]/40'
-                      : 'text-white/75 hover:text-white hover:bg-white/[0.06] border border-transparent'
-                  }`}
+                  onClick={() => navigateTo(idx)}
+                  className="psn-mobile-item"
                 >
-                  <span>{link.label}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="w-1.5 h-1.5 rounded-full bg-[#F4A34F]"
-                    />
-                  )}
-                </a>
+                  <Icon
+                    size={18}
+                    strokeWidth={isActive ? 2.1 : 1.75}
+                    style={{ color: isActive ? '#E99543' : '#9E9E9E', flexShrink: 0 }}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
+                </button>
               );
             })}
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="psn-mobile-item psn-mobile-item-resume"
+            >
+              <FileText size={18} strokeWidth={1.9} aria-hidden="true" />
+              <span>Resume (PDF)</span>
+            </a>
+          </motion.nav>
+        </>
+      )}
     </header>
   );
 };

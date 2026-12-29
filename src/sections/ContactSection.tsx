@@ -1,13 +1,6 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
-import { ArrowUpRight, Download, FileText, Phone } from 'lucide-react';
+import React from 'react';
+import { FileText, Phone } from 'lucide-react';
+import { InteractiveOvalMarquee } from '../components/InteractiveOvalMarquee';
 
 /* ── Verified Contact Links ─────────────────────────────────── */
 const CONTACT_EMAIL = 'akshayrishu58553@gmail.com';
@@ -21,49 +14,28 @@ const GITHUB_URL = 'https://github.com/akshayrishu';
 const RESUME_PDF_URL = '/resume.pdf';
 
 /* ── Authentic Brand SVG Icons ──────────────────────────────── */
-const GmailIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
-    <path
-      className="fill-current transition-colors duration-300 group-hover:fill-[#EA4335]"
-      d="M20 4H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 4.24-8 5-8-5V6l8 5 8-5v2.24Z"
-    />
+const GmailIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" className="contact-oval-svg" fill="currentColor" aria-hidden="true">
+    <path d="M20 4H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 4.24-8 5-8-5V6l8 5 8-5v2.24Z" />
   </svg>
 );
 
-const InstagramIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
-    <defs>
-      <radialGradient id="ig-brand-grad" cx="30%" cy="107%" r="150%">
-        <stop offset="0%" stopColor="#FDF497" />
-        <stop offset="5%" stopColor="#FDF497" />
-        <stop offset="45%" stopColor="#FD5949" />
-        <stop offset="60%" stopColor="#D6249F" />
-        <stop offset="90%" stopColor="#285AEB" />
-      </radialGradient>
-    </defs>
-    {/* White default stroke/dot */}
-    <g className="transition-opacity duration-300 group-hover:opacity-0">
-      <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5.25" stroke="currentColor" strokeWidth="1.9" />
-      <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.9" />
-      <circle cx="17.35" cy="6.65" r="1.2" fill="currentColor" />
-    </g>
-    {/* Original Instagram brand gradient on hover */}
-    <g className="opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-      <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5.25" stroke="url(#ig-brand-grad)" strokeWidth="2.1" />
-      <circle cx="12" cy="12" r="4.2" stroke="url(#ig-brand-grad)" strokeWidth="2.1" />
-      <circle cx="17.35" cy="6.65" r="1.25" fill="url(#ig-brand-grad)" />
-    </g>
+const InstagramIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" className="contact-oval-svg" fill="none" aria-hidden="true">
+    <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5.25" stroke="currentColor" strokeWidth="2" />
+    <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="2" />
+    <circle cx="17.35" cy="6.65" r="1.25" fill="currentColor" />
   </svg>
 );
 
-const LinkedInIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+const LinkedInIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" className="contact-oval-svg" fill="currentColor" aria-hidden="true">
     <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19ZM8.34 17.34V10.04H5.91V17.34H8.34ZM7.12 9.04C7.97 9.04 8.49 8.48 8.49 7.77C8.48 7.05 7.97 6.5 7.14 6.5C6.31 6.5 5.77 7.05 5.77 7.77C5.77 8.48 6.29 9.04 7.11 9.04H7.12ZM18.09 17.34V13.15C18.09 10.9 16.89 9.86 15.29 9.86C14 9.86 13.42 10.57 13.1 11.07V10.04H10.67C10.7 10.73 10.67 17.34 10.67 17.34H13.1V13.26C13.1 13.04 13.12 12.82 13.18 12.66C13.36 12.22 13.76 11.77 14.44 11.77C15.32 11.77 15.67 12.44 15.67 13.42V17.34H18.09Z" />
   </svg>
 );
 
-const GitHubIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+const GitHubIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" className="contact-oval-svg" fill="currentColor" aria-hidden="true">
     <path
       fillRule="evenodd"
       clipRule="evenodd"
@@ -72,337 +44,349 @@ const GitHubIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' })
   </svg>
 );
 
-/* ── Zero-Rerender Cursor-Following 3D Tilt Wrapper ─────────── */
-interface TiltCardProps {
-  children: React.ReactNode;
-  index: number;
-  enableTilt: boolean;
-  shouldReduceMotion: boolean;
-  className?: string;
-}
-
-const TiltCard: React.FC<TiltCardProps> = ({
-  children,
-  index,
-  enableTilt,
-  shouldReduceMotion,
-  className = '',
-}) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const rawRx = useMotionValue(0);
-  const rawRy = useMotionValue(0);
-  const rawY = useMotionValue(0);
-
-  const rotateX = useSpring(rawRx, { stiffness: 260, damping: 22, mass: 0.5 });
-  const rotateY = useSpring(rawRy, { stiffness: 260, damping: 22, mass: 0.5 });
-  const hoverY = useSpring(rawY, { stiffness: 300, damping: 24, mass: 0.5 });
-
-  const handlePointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!enableTilt || e.pointerType !== 'mouse' || !cardRef.current) return;
-      const rect = cardRef.current.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 .. 0.5
-      const py = (e.clientY - rect.top) / rect.height - 0.5;
-      rawRx.set(-py * 9); // max ±4.5deg
-      rawRy.set(px * 10); // max ±5deg
-      rawY.set(-4);
-    },
-    [enableTilt, rawRx, rawRy, rawY]
-  );
-
-  const handlePointerLeave = useCallback(() => {
-    rawRx.set(0);
-    rawRy.set(0);
-    rawY.set(0);
-  }, [rawRx, rawRy, rawY]);
-
-  // Alternating upward / downward stagger entrance (115ms interval)
-  const initialY = index % 2 === 0 ? 28 : -20;
-
-  return (
-    <motion.div
-      initial={
-        shouldReduceMotion
-          ? false
-          : { opacity: 0, y: initialY, scale: 0.96, filter: 'blur(6px)' }
-      }
-      whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{
-        duration: shouldReduceMotion ? 0 : 0.6,
-        delay: shouldReduceMotion ? 0 : index * 0.115,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      style={{ perspective: 900 }}
-      className={className}
-    >
-      <motion.div
-        ref={cardRef}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        style={
-          enableTilt
-            ? { rotateX, rotateY, y: hoverY, transformStyle: 'preserve-3d' }
-            : undefined
-        }
-        className="h-full will-change-transform"
-      >
-        {children}
-      </motion.div>
-    </motion.div>
-  );
-};
-
-/* ── Contact Data ───────────────────────────────────────────── */
-interface ContactCardItem {
+interface OvalContactCard {
   id: string;
-  label: string;
-  value: string;
+  title: string;
+  subtitle: string;
   href: string;
   external?: boolean;
+  iconBg: string;
+  iconColor: string;
+  hoverBorder: string;
   icon: React.ReactNode;
-  hoverClass: string;
 }
 
-const contactItems: ContactCardItem[] = [
+const CONTACT_CARDS: OvalContactCard[] = [
   {
     id: 'gmail',
-    label: 'Gmail',
-    value: CONTACT_EMAIL,
+    title: 'Gmail',
+    subtitle: 'Send an email',
     href: GMAIL_COMPOSE_URL,
     external: true,
-    icon: <GmailIcon className="w-6 h-6 text-white contact-icon-gmail" />,
-    hoverClass: 'hover:border-[#EA4335]/50',
+    iconBg: 'rgba(234, 67, 53, 0.16)',
+    iconColor: '#EA4335',
+    hoverBorder: 'rgba(234, 67, 53, 0.55)',
+    icon: <GmailIcon />,
   },
   {
     id: 'phone',
-    label: 'Mobile Number',
-    value: CONTACT_PHONE_DISPLAY,
+    title: 'Phone',
+    subtitle: CONTACT_PHONE_DISPLAY,
     href: `tel:${CONTACT_PHONE_TEL}`,
-    icon: (
-      <Phone
-        className="w-5 h-5 text-white transition-colors duration-300 group-hover:text-[#E99543] contact-icon-phone"
-        aria-hidden="true"
-      />
-    ),
-    hoverClass: 'hover:border-[#E99543]/55',
+    iconBg: 'rgba(233, 149, 67, 0.18)',
+    iconColor: '#E99543',
+    hoverBorder: 'rgba(233, 149, 67, 0.65)',
+    icon: <Phone className="contact-oval-svg" strokeWidth={2} aria-hidden="true" />,
   },
   {
     id: 'instagram',
-    label: 'Instagram',
-    value: '@akshay_thakur_17_',
+    title: 'Instagram',
+    subtitle: '@akshay_thakur_17_',
     href: INSTAGRAM_URL,
     external: true,
-    icon: (
-      <InstagramIcon className="w-6 h-6 text-white transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-[8deg]" />
-    ),
-    hoverClass: 'hover:border-[#E4405F]/50',
+    iconBg: 'rgba(228, 64, 95, 0.16)',
+    iconColor: '#E4405F',
+    hoverBorder: 'rgba(228, 64, 95, 0.55)',
+    icon: <InstagramIcon />,
   },
   {
     id: 'linkedin',
-    label: 'LinkedIn',
-    value: 'Akshay Thakur',
+    title: 'LinkedIn',
+    subtitle: 'Akshay Thakur',
     href: LINKEDIN_URL,
     external: true,
-    icon: (
-      <LinkedInIcon className="w-6 h-6 text-white transition-all duration-300 ease-out group-hover:text-[#0A66C2] group-hover:-translate-y-0.5 group-hover:scale-110" />
-    ),
-    hoverClass: 'hover:border-[#0A66C2]/55',
+    iconBg: 'rgba(10, 102, 194, 0.18)',
+    iconColor: '#3B9EFF',
+    hoverBorder: 'rgba(59, 158, 255, 0.6)',
+    icon: <LinkedInIcon />,
   },
   {
     id: 'github',
-    label: 'GitHub',
-    value: '@akshayrishu',
+    title: 'GitHub',
+    subtitle: '@akshayrishu',
     href: GITHUB_URL,
     external: true,
-    icon: (
-      <GitHubIcon className="w-6 h-6 text-white transition-all duration-300 ease-out group-hover:text-[#181717] group-hover:bg-white group-hover:rounded-full group-hover:p-[2px] group-hover:scale-110 group-hover:rotate-[10deg]" />
-    ),
-    hoverClass: 'hover:border-white/45',
+    iconBg: 'rgba(255, 255, 255, 0.12)',
+    iconColor: '#FFFFFF',
+    hoverBorder: 'rgba(255, 255, 255, 0.45)',
+    icon: <GitHubIcon />,
+  },
+  {
+    id: 'resume',
+    title: 'Resume',
+    subtitle: 'View PDF',
+    href: RESUME_PDF_URL,
+    external: true,
+    iconBg: 'rgba(233, 149, 67, 0.18)',
+    iconColor: '#E99543',
+    hoverBorder: 'rgba(233, 149, 67, 0.65)',
+    icon: <FileText className="contact-oval-svg" strokeWidth={2} aria-hidden="true" />,
   },
 ];
 
-/* ── Main Contact Section ───────────────────────────────────── */
 export const ContactSection: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const shouldReduceMotion = Boolean(useReducedMotion());
-  const [canHoverTilt, setCanHoverTilt] = useState(false);
-
-  // Disable 3D tilt on touch/coarse-pointer devices & reduced motion
-  useEffect(() => {
-    if (shouldReduceMotion || typeof window === 'undefined') {
-      setCanHoverTilt(false);
-      return;
-    }
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const sync = () => setCanHoverTilt(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, [shouldReduceMotion]);
-
-  // Subtle reversible scroll-linked heading depth
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-  const headingDriftY = useTransform(scrollYProgress, [0, 1], [16, -12]);
-
   return (
     <section
-      ref={sectionRef}
       id="contact"
       aria-label="Contact"
-      className="relative w-full bg-[#000000] text-[#FFFFFF] px-4 sm:px-8 md:px-10 lg:px-14 pt-14 sm:pt-16 md:pt-20 pb-12 sm:pb-14 md:pb-16 z-40"
+      className="contact-oval-section"
     >
-      {/* Hover-only icon micro-animations (zero continuous CPU usage) */}
       <style>{`
-        @keyframes contact-mail-nudge {
-          0%, 100% { transform: translateY(0) scale(1); }
-          35% { transform: translateY(-3px) scale(1.1) rotate(-3deg); }
-          70% { transform: translateY(1px) scale(1.06) rotate(2deg); }
+        .contact-oval-section {
+          position: relative;
+          width: 100%;
+          height: 100dvh;
+          min-height: 460px;
+          margin: 0;
+          padding: 0;
+          border: 0;
+          border-radius: 0;
+          background: #000000;
+          overflow: hidden;
+          z-index: 40;
         }
-        @keyframes contact-phone-ring {
-          0%, 100% { transform: rotate(0deg) scale(1); }
-          20% { transform: rotate(-14deg) scale(1.1); }
-          40% { transform: rotate(12deg) scale(1.1); }
-          60% { transform: rotate(-9deg) scale(1.08); }
-          80% { transform: rotate(6deg) scale(1.04); }
+
+        .contact-oval-center {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          max-width: min(460px, 78vw);
+          padding: 0 16px;
+          pointer-events: none;
+          user-select: none;
         }
-        @media (prefers-reduced-motion: no-preference) {
-          .group:hover .contact-icon-gmail {
-            animation: contact-mail-nudge 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+        .contact-oval-eyebrow {
+          font-family: 'Kanit', sans-serif;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.22em;
+          text-transform: uppercase;
+          color: #E99543;
+          margin-bottom: 12px;
+        }
+
+        .contact-oval-heading {
+          font-family: 'Kanit', sans-serif;
+          font-size: clamp(36px, 6vw, 74px);
+          font-weight: 800;
+          line-height: 0.96;
+          letter-spacing: -0.04em;
+          color: #FFFFFF;
+          margin: 0 0 14px;
+          text-transform: uppercase;
+        }
+
+        .contact-oval-desc {
+          font-family: 'Kanit', sans-serif;
+          font-size: clamp(13px, 1.4vw, 15px);
+          font-weight: 300;
+          line-height: 1.5;
+          color: rgba(215, 226, 234, 0.68);
+          max-width: 340px;
+          margin: 0;
+        }
+
+        .contact-oval-card {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: space-between;
+          width: 168px;
+          height: 116px;
+          min-width: 0 !important;
+          min-height: 0 !important;
+          padding: 14px 15px;
+          border-radius: 22px;
+          background: rgba(14, 14, 16, 0.78);
+          border: 1px solid rgba(255, 255, 255, 0.13);
+          box-shadow:
+            0 16px 38px rgba(0, 0, 0, 0.68),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+          text-decoration: none;
+          color: #FFFFFF;
+          transition: border-color 220ms ease, transform 220ms ease, background-color 220ms ease;
+          -webkit-user-drag: none;
+        }
+
+        .contact-oval-card:hover {
+          border-color: var(--hover-border, rgba(233, 149, 67, 0.55));
+          background: rgba(22, 22, 26, 0.90);
+          transform: translateY(-2px);
+        }
+
+        .contact-oval-card:focus-visible {
+          outline: 2px solid rgba(233, 149, 67, 0.75);
+          outline-offset: 2px;
+        }
+
+        .contact-oval-icon-box {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+          background: var(--icon-bg, rgba(233, 149, 67, 0.16));
+          color: var(--icon-color, #E99543);
+          flex-shrink: 0;
+        }
+
+        .contact-oval-svg {
+          width: 18px;
+          height: 18px;
+        }
+
+        .contact-oval-meta {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          width: 100%;
+          text-align: left;
+        }
+
+        .contact-oval-title {
+          font-family: 'Kanit', sans-serif;
+          font-size: 14px;
+          font-weight: 700;
+          line-height: 1.15;
+          color: #FFFFFF;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .contact-oval-sub {
+          font-family: 'Kanit', sans-serif;
+          font-size: 11px;
+          font-weight: 300;
+          line-height: 1.25;
+          color: rgba(215, 226, 234, 0.62);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          margin-top: 2px;
+        }
+
+        @media (max-width: 639px) {
+          .contact-oval-card {
+            width: 132px;
+            height: 96px;
+            padding: 11px 12px;
+            border-radius: 18px;
           }
-          .group:hover .contact-icon-phone {
-            animation: contact-phone-ring 0.55s ease-in-out forwards;
+
+          .contact-oval-icon-box {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+          }
+
+          .contact-oval-svg {
+            width: 15px;
+            height: 15px;
+          }
+
+          .contact-oval-title {
+            font-size: 12.5px;
+          }
+
+          .contact-oval-sub {
+            font-size: 10px;
+          }
+
+          .contact-oval-center {
+            max-width: 68vw;
+            padding: 0 10px;
+          }
+
+          .contact-oval-heading {
+            font-size: clamp(28px, 8.5vw, 44px);
+          }
+
+          .contact-oval-desc {
+            font-size: 12px;
+            max-width: 240px;
+          }
+        }
+
+        @media (max-width: 420px) {
+          .contact-oval-card {
+            width: 112px;
+            height: 82px;
+            padding: 9px 10px;
+            border-radius: 16px;
+          }
+
+          .contact-oval-icon-box {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+          }
+
+          .contact-oval-svg {
+            width: 13px;
+            height: 13px;
+          }
+
+          .contact-oval-title {
+            font-size: 11.5px;
+          }
+
+          .contact-oval-sub {
+            font-size: 9.5px;
           }
         }
       `}</style>
 
-      <div className="max-w-5xl 2xl:max-w-6xl mx-auto w-full flex flex-col items-center">
-        {/* Heading — smooth blur-to-sharp reveal + subtle scroll depth */}
-        <motion.div
-          style={shouldReduceMotion ? undefined : { y: headingDriftY }}
-          className="w-full text-center mb-8 sm:mb-10 md:mb-12"
-        >
-          <motion.h2
-            initial={
-              shouldReduceMotion
-                ? false
-                : { opacity: 0, y: 28, filter: 'blur(8px)' }
+      <InteractiveOvalMarquee
+        repeat={2}
+        speed={1.1}
+        hoverSlowdown={0.14}
+        enableScrollVelocity
+        showPath={false}
+        ariaLabel="Interactive contact channels marquee"
+        centerContent={
+          <div className="contact-oval-center">
+            <span className="contact-oval-eyebrow">Contact</span>
+            <h2 className="contact-oval-heading">Let&apos;s Talk.</h2>
+           
+          </div>
+        }
+      >
+        {CONTACT_CARDS.map((card) => (
+          <a
+            key={card.id}
+            href={card.href}
+            target={card.external ? '_blank' : undefined}
+            rel={card.external ? 'noopener noreferrer' : undefined}
+            draggable={false}
+            aria-label={`${card.title}: ${card.subtitle}`}
+            title={
+              card.id === 'gmail'
+                ? `Compose email to ${CONTACT_EMAIL} in Gmail`
+                : `${card.title} — ${card.subtitle}`
             }
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.7,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="section-title font-kanit uppercase text-white mb-3"
+            className="contact-oval-card"
+            style={
+              {
+                '--icon-bg': card.iconBg,
+                '--icon-color': card.iconColor,
+                '--hover-border': card.hoverBorder,
+              } as React.CSSProperties
+            }
           >
-            LET&apos;S TALK
-          </motion.h2>
-        </motion.div>
-
-        {/* Contact Grid (5 Direct Channels + Resume Card) */}
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {contactItems.map((item, idx) => (
-            <TiltCard
-              key={item.id}
-              index={idx}
-              enableTilt={canHoverTilt}
-              shouldReduceMotion={shouldReduceMotion}
-              className="h-full"
-            >
-              <a
-                href={item.href}
-                target={item.external ? '_blank' : undefined}
-                rel={item.external ? 'noopener noreferrer' : undefined}
-                aria-label={`${item.label}: ${item.value}`}
-                title={
-                  item.id === 'gmail'
-                    ? `Compose email to ${CONTACT_EMAIL} in Gmail`
-                    : undefined
-                }
-                className={`group !min-h-0 !min-w-0 relative h-full flex items-center justify-between gap-4 rounded-2xl border border-white/[0.12] bg-[#000000] px-5 py-5 cursor-pointer transition-colors duration-300 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E99543]/70 ${item.hoverClass}`}
-              >
-                <div className="flex items-center gap-4 min-w-0 pointer-events-none">
-                  <span className="w-11 h-11 rounded-xl border border-white/[0.12] bg-[#070709] flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:border-white/25">
-                    {item.icon}
-                  </span>
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#D7E2EA]/55">
-                      {item.label}
-                    </span>
-                    <span className="font-kanit font-normal text-sm sm:text-[15px] text-white truncate mt-0.5">
-                      {item.value}
-                    </span>
-                  </div>
-                </div>
-
-                <ArrowUpRight
-                  className="w-4 h-4 text-white/45 shrink-0 pointer-events-none transition-all duration-300 ease-out group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-            </TiltCard>
-          ))}
-
-          {/* Resume Card (View + Download PDF) */}
-          <TiltCard
-            index={contactItems.length}
-            enableTilt={canHoverTilt}
-            shouldReduceMotion={shouldReduceMotion}
-            className="h-full"
-          >
-            <div className="group relative h-full flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.15] bg-[#000000] px-5 py-4 transition-colors duration-300 hover:border-[#E99543]/60">
-              <div className="flex items-center gap-3">
-                <span className="w-11 h-11 rounded-xl border border-white/[0.12] bg-[#070709] flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:border-[#E99543]/50">
-                  <FileText
-                    className="w-5 h-5 text-white transition-all duration-300 ease-out group-hover:text-[#E99543] group-hover:-translate-y-0.5 group-hover:scale-110"
-                    aria-hidden="true"
-                  />
-                </span>
-                <div className="flex flex-col min-w-0">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#E99543]">
-                    Resume
-                  </span>
-                  <span className="font-kanit font-normal text-sm text-white truncate">
-                    Curriculum Vitae (PDF)
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-1">
-                <a
-                  href={RESUME_PDF_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group/view !min-h-0 !min-w-0 flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-[#000000] hover:border-[#E99543] hover:bg-[#E99543]/15 px-3.5 py-2 font-kanit font-medium text-[11px] uppercase tracking-[0.1em] text-white transition-all duration-250 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E99543]/70"
-                >
-                  <span>View Resume</span>
-                  <ArrowUpRight
-                    className="w-3.5 h-3.5 transition-transform duration-250 ease-out group-hover/view:translate-x-0.5 group-hover/view:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
-
-                <a
-                  href={RESUME_PDF_URL}
-                  download="Akshay_Thakur_Resume.pdf"
-                  aria-label="Download Resume PDF"
-                  title="Download Resume PDF"
-                  className="group/dl !min-h-0 !min-w-0 inline-flex items-center justify-center rounded-full border border-white/20 bg-[#000000] hover:border-[#E99543] hover:bg-[#E99543]/15 w-9 h-9 text-white transition-all duration-250 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E99543]/70"
-                >
-                  <Download
-                    className="w-3.5 h-3.5 transition-transform duration-250 ease-out group-hover/dl:translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
-            </div>
-          </TiltCard>
-        </div>
-      </div>
+            <span className="contact-oval-icon-box">{card.icon}</span>
+            <span className="contact-oval-meta">
+              <span className="contact-oval-title">{card.title}</span>
+              <span className="contact-oval-sub">{card.subtitle}</span>
+            </span>
+          </a>
+        ))}
+      </InteractiveOvalMarquee>
     </section>
   );
 };

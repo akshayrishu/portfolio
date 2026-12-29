@@ -111,8 +111,8 @@ const Lightbox: React.FC<LightboxProps> = ({ cert, onClose }) => {
           onClick={onClose}
           aria-label="Close"
           style={{
-            position: 'absolute', top: '14px', right: '14px',
-            width: '36px', height: '36px', borderRadius: '50%',
+            position: 'absolute', top: '12px', right: '12px',
+            width: '44px', height: '44px', borderRadius: '50%',
             background: 'rgba(0,0,0,0.65)', border: '1px solid rgba(255,255,255,0.2)',
             color: '#fff', fontSize: '18px', cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -125,8 +125,8 @@ const Lightbox: React.FC<LightboxProps> = ({ cert, onClose }) => {
         <div style={{
           position: 'absolute', bottom: 0, left: 0, right: 0,
           background: 'linear-gradient(transparent, rgba(0,0,0,0.75))',
-          padding: '28px 20px 16px',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          padding: '28px 16px 14px',
+          display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '6px',
         }}>
           <div>
             <p style={{ fontFamily: 'Kanit, sans-serif', color: 'rgba(255,255,255,0.5)', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.15em', margin: 0 }}>{cert.subtitle}</p>
@@ -137,9 +137,10 @@ const Lightbox: React.FC<LightboxProps> = ({ cert, onClose }) => {
       </div>
 
       <p style={{
-        position: 'absolute', bottom: '22px', left: '50%', transform: 'translateX(-50%)',
+        position: 'absolute', bottom: '18px', left: '50%', transform: 'translateX(-50%)',
         fontFamily: 'Kanit, sans-serif', color: 'rgba(255,255,255,0.25)',
-        fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.15em', whiteSpace: 'nowrap',
+        fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.14em',
+        maxWidth: '92vw', textAlign: 'center',
       }}>Click anywhere or press Esc to close</p>
     </div>
   );
@@ -199,7 +200,7 @@ const StackedCertCard: React.FC<StackedCertCardProps> = ({
           style={{ background: `linear-gradient(90deg, transparent, ${cert.color}, transparent)` }}
         />
 
-        <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 md:gap-10 p-6 sm:p-8 md:p-10">
+        <div className="flex flex-col lg:flex-row items-start gap-5 sm:gap-8 md:gap-10 p-4 sm:p-8 md:p-10">
           {/* Number */}
           <div className="flex-shrink-0 flex flex-row lg:flex-col items-center lg:items-start gap-4 lg:gap-3">
             <span className="cert-num font-kanit font-black text-[clamp(2.5rem,8vw,100px)] leading-none select-none">
@@ -228,7 +229,7 @@ const StackedCertCard: React.FC<StackedCertCardProps> = ({
               <p className="font-kanit font-light text-[#D7E2EA]/50 uppercase tracking-widest text-[10px] sm:text-xs mb-1">
                 {cert.subtitle}
               </p>
-              <h3 className="cert-title font-kanit font-black uppercase tracking-tight text-[clamp(1.4rem,3.5vw,2.8rem)] leading-tight">
+              <h3 className="cert-title font-kanit font-black uppercase tracking-tight text-[clamp(1.35rem,3.5vw,2.8rem)] leading-tight break-words">
                 {cert.title}
               </h3>
             </div>

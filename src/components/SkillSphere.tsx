@@ -558,7 +558,7 @@ export const SkillSphere: React.FC = () => {
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        className={`relative w-full max-w-[min(300px,86vw)] sm:max-w-[440px] md:max-w-[520px] lg:max-w-[540px] 2xl:max-w-[600px] aspect-square mx-auto select-none ${
+        className={`relative w-full max-w-[min(320px,90vw)] sm:max-w-[440px] md:max-w-[520px] lg:max-w-[540px] 2xl:max-w-[600px] aspect-square mx-auto select-none ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
         style={{ touchAction: 'pan-y' }}
@@ -594,7 +594,7 @@ export const SkillSphere: React.FC = () => {
                   setHoveredSkillIdx((prev) => (prev === idx ? null : idx));
                 }}
                 aria-label={`${skill.name} — ${skill.category}`}
-                className="absolute top-0 left-0 will-change-transform inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1.5 !min-h-0 !min-w-0 rounded-full font-kanit font-medium text-[9.5px] sm:text-xs whitespace-nowrap transition-[border-color,background-color,box-shadow,color] duration-200 focus:outline-none"
+                className="absolute top-0 left-0 will-change-transform inline-flex items-center gap-1 sm:gap-1.5 px-1.5 min-[400px]:px-2 sm:px-3 py-0.5 sm:py-1.5 !min-h-0 !min-w-0 rounded-full font-kanit font-medium text-[8.5px] min-[400px]:text-[9.5px] sm:text-xs whitespace-nowrap transition-[border-color,background-color,box-shadow,color] duration-200 focus:outline-none"
                 style={{
                   backgroundColor: isHovered
                     ? 'rgba(20, 14, 28, 0.94)'

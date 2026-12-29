@@ -5,7 +5,7 @@ export const Footer: React.FC = () => {
   return (
     <footer
       aria-label="Thank You For Watching"
-      className="relative w-full h-[240px] sm:h-[380px] md:h-[480px] lg:h-[560px] 2xl:h-[680px] bg-[#000000] overflow-hidden"
+      className="relative w-full min-h-[200px] h-[240px] sm:h-[380px] md:h-[480px] lg:h-[560px] 2xl:h-[680px] bg-[#000000] overflow-hidden"
     >
       <style>{`
         .crt-footer-frame,

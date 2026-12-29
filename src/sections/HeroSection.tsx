@@ -97,13 +97,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <Navbar onResumeClick={handleResumeClick} />
 
       {/* ── Main Two-Column Hero Content ── */}
-      <div className="relative z-10 flex-1 w-full max-w-[1920px] mx-auto px-4 sm:px-10 md:px-14 pt-24 pb-8 lg:pt-24 lg:pb-12 flex flex-col lg:flex-row lg:items-center justify-center lg:justify-between gap-8">
+      <div className="relative z-10 flex-1 w-full max-w-[1920px] 2xl:max-w-[2200px] mx-auto px-4 sm:px-10 md:px-14 pt-20 sm:pt-24 pb-6 sm:pb-8 lg:pt-24 lg:pb-12 flex flex-col lg:flex-row lg:items-center justify-center lg:justify-between gap-6 sm:gap-8">
         {/* Left Column: Heading, Role, Description */}
-        <div className="relative z-20 flex flex-col items-start text-left lg:max-w-[52%] xl:max-w-[56%]">
+        <div className="relative z-20 flex flex-col items-start text-left lg:max-w-[48%] xl:max-w-[56%]">
           <FadeIn delay={0.05} y={16}>
             <h1
-              className="font-clash font-semibold uppercase not-italic tracking-[0.015em] leading-[1.02]"
-              style={{ fontSize: 'clamp(2.15rem, 5.2vw, 5.5rem)' }}
+              className="font-clash font-semibold uppercase not-italic tracking-[0.015em] leading-[1.02] break-words"
+              style={{ fontSize: 'clamp(2rem, 5.2vw, 5.5rem)' }}
             >
               <span className="block text-[#F5F5F5]">HI, I&apos;M</span>
               <span className="block sm:whitespace-nowrap">
@@ -132,7 +132,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-            className="relative w-full max-w-[340px] sm:max-w-[480px] md:max-w-[540px] lg:max-w-none lg:w-[clamp(540px,54vw,760px)] xl:w-[clamp(760px,66vw,1480px)]"
+            className="relative w-full max-w-[340px] sm:max-w-[520px] md:max-w-[580px] lg:max-w-none lg:w-[clamp(520px,54vw,760px)] xl:w-[clamp(860px,74vw,1600px)]"
           >
             <HeroVideo className="w-full h-auto block pointer-events-none" />
             {/* Hide bottom-right clideo.com watermark */}

@@ -168,9 +168,15 @@ export const ServicesSection: React.FC = () => {
           font-weight: var(--skill-category-weight);
           line-height: var(--skill-category-line-height);
           letter-spacing: var(--skill-category-tracking);
-          white-space: nowrap;
+          white-space: normal;
           display: inline-flex;
           align-items: center;
+        }
+
+        @media (min-width: 480px) {
+          #services .skill-category-label {
+            white-space: nowrap;
+          }
         }
 
         #services .skill-tech-item {
@@ -243,12 +249,12 @@ export const ServicesSection: React.FC = () => {
                   return (
                     <div
                       key={category.number}
-                      className={`group flex flex-col md:flex-row md:items-center gap-3.5 md:gap-6 px-5 sm:px-7 py-4 sm:py-5 md:min-h-[76px] bg-[#000000] ${
+                      className={`group flex flex-col md:flex-row md:items-center gap-3.5 md:gap-6 px-3.5 sm:px-7 py-4 sm:py-5 md:min-h-[76px] bg-[#000000] ${
                         isLast ? '' : 'border-b border-[#1E1E22]'
                       }`}
                     >
                       {/* Category Number + Icon + Category Label */}
-                      <div className="flex items-center gap-4 md:w-[290px] lg:w-[315px] shrink-0">
+                      <div className="flex items-center gap-3 sm:gap-4 md:w-[290px] lg:w-[315px] shrink-0 min-w-0">
                         <span className="skill-category-index text-[#FFFFFF] group-hover:text-[#E99543] transition-colors duration-200 w-6 shrink-0">
                           {category.number}
                         </span>
@@ -264,7 +270,7 @@ export const ServicesSection: React.FC = () => {
                       </div>
 
                       {/* Static Horizontal Technology List (no marquee, no duplicates, no movement) */}
-                      <div className="flex-1 min-w-0 flex flex-wrap items-center gap-x-6 gap-y-3">
+                      <div className="flex-1 min-w-0 flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2.5 sm:gap-y-3">
                         {category.technologies.map((tech) => {
                           const TechIcon = tech.icon;
                           return (

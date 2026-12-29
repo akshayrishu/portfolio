@@ -327,7 +327,7 @@ export const ProjectsSection: React.FC = () => {
                     stepLightbox(-1);
                   }}
                   aria-label="Previous image"
-                  className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 !min-h-0 !min-w-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 !min-h-0 !min-w-0 w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -338,7 +338,7 @@ export const ProjectsSection: React.FC = () => {
                     stepLightbox(1);
                   }}
                   aria-label="Next image"
-                  className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 !min-h-0 !min-w-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 !min-h-0 !min-w-0 w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -441,7 +441,7 @@ const StackedProjectCard: React.FC<StackedProjectCardProps> = ({
             <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D7E2EA]/55">
               {project.category}
             </span>
-            <h3 className="font-clash font-semibold text-white text-2xl sm:text-3xl md:text-[32px] leading-[1.08] tracking-[-0.02em]">
+            <h3 className="font-clash font-semibold text-white text-xl min-[380px]:text-2xl sm:text-3xl md:text-[32px] leading-[1.08] tracking-[-0.02em] break-words">
               {project.name}
             </h3>
           </div>
@@ -519,13 +519,13 @@ const StackedProjectCard: React.FC<StackedProjectCardProps> = ({
             className={
               secondary.length > 0
                 ? 'aspect-[16/9] max-h-[260px] w-full'
-                : 'aspect-[16/10] max-h-[380px] w-full'
+                : 'aspect-[16/10] max-h-[380px] 2xl:max-h-[460px] w-full'
             }
             onClick={() => onOpenImage(0)}
           />
 
           {secondary.length > 0 && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               {secondary.map((img, i) => (
                 <ProjectImageFrame
                   key={img.src}
