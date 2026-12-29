@@ -14,6 +14,28 @@ interface FadeInProps {
   keepVisible?: boolean;
 }
 
+// Reuse Framer Motion's stable built-in component cache instead of calling
+// motion.create(as) inside render (which created a new component type on every
+// re-render, unmounting children and restarting their entrance animation).
+const MOTION_TAGS: Record<string, React.ElementType> = {
+  div: motion.div,
+  section: motion.section,
+  article: motion.article,
+  header: motion.header,
+  footer: motion.footer,
+  main: motion.main,
+  nav: motion.nav,
+  aside: motion.aside,
+  span: motion.span,
+  p: motion.p,
+  h1: motion.h1,
+  h2: motion.h2,
+  h3: motion.h3,
+  h4: motion.h4,
+  ul: motion.ul,
+  li: motion.li,
+};
+
 export const FadeIn: React.FC<FadeInProps> = ({
   children,
   delay = 0,
@@ -26,8 +48,7 @@ export const FadeIn: React.FC<FadeInProps> = ({
   style,
   keepVisible = as === 'h1' || as === 'h2' || as === 'nav'
 }) => {
-  // Dynamically wrap the tag using motion.create
-  const MotionComponent = motion.create(as as any);
+  const MotionComponent = MOTION_TAGS[as] ?? motion.div;
 
   return (
     <MotionComponent
