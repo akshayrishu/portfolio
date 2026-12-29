@@ -42,11 +42,19 @@ export const App: React.FC = () => {
   const [portfolioVisible, setPortfolioVisible] = useState<boolean>(
     () => shouldReduceMotion || !shouldShowIntro()
   );
+  const [heroReveal, setHeroReveal] = useState<boolean>(
+    () => shouldReduceMotion || !shouldShowIntro()
+  );
+
+  const handleIntroExitStart = useCallback(() => {
+    setHeroReveal(true);
+  }, []);
 
   const handleIntroComplete = useCallback(() => {
     sessionStorage.setItem('introPlayed', 'true');
     window.scrollTo(0, 0);
     setShowIntro(false);
+    setHeroReveal(true);
     setPortfolioVisible(true);
   }, []);
 
@@ -63,51 +71,66 @@ export const App: React.FC = () => {
 
   return (
     <>
-      {/* ── Intro Animation Overlay ── */}
-      {showIntro && <IntroScreen onComplete={handleIntroComplete} />}
-
-      {/* ── Portfolio (zoom + fade in after intro) ── */}
-      <motion.div
-        className="w-full min-h-screen bg-darkBg text-accentText flex flex-col font-kanit overflow-x-clip select-none"
-        initial={portfolioVisible ? false : { opacity: 0, scale: 0.98 }}
-        animate={portfolioVisible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }}
-        transition={{
-          duration: 0.85,
-          ease: [0.4, 0, 0.2, 1],
-        }}
-      >
-        {/* 1. Hero Section (Eagerly loaded - above fold / critical LCP) */}
-        <HeroSection
-          onContactClick={handleContactClick}
-          onScrollToSection={handleScrollToSection}
+      {/* ── Intro Animation Overlay (curved black curtain pull-up) ── */}
+      {showIntro && (
+        <IntroScreen
+          onExitStart={handleIntroExitStart}
+          onComplete={handleIntroComplete}
         />
+      )}
 
-        <Suspense fallback={<SectionFallback />}>
-          {/* 2. About Section */}
-          <AboutSection onContactClick={handleContactClick} />
+      {/* ── Portfolio ── */}
+      <div className="w-full min-h-screen bg-darkBg text-accentText flex flex-col font-kanit overflow-x-clip select-none">
+        {/* 1. Hero Section (cinematic pull-out reveal as intro curtain lifts) */}
+        <motion.div
+          initial={heroReveal ? false : { opacity: 0.72, scale: 1.08, y: 28 }}
+          animate={
+            heroReveal
+              ? { opacity: 1, scale: 1, y: 0 }
+              : { opacity: 0.72, scale: 1.08, y: 28 }
+          }
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.95,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          style={{ willChange: 'transform, opacity', transformOrigin: 'center center' }}
+        >
+          <HeroSection
+            onContactClick={handleContactClick}
+            onScrollToSection={handleScrollToSection}
+          />
+        </motion.div>
 
-          {/* 3. Soft Skills Section (Pinned Sequential Text Replacement) */}
-          <SoftSkillsSection />
+        {/* Defer below-the-fold lazy chunk downloads/mounting until after the intro finishes
+            so the greeting animation runs at a smooth 60 FPS with zero main-thread contention */}
+        {portfolioVisible && (
+          <Suspense fallback={<SectionFallback />}>
+            {/* 2. About Section */}
+            <AboutSection onContactClick={handleContactClick} />
 
-          {/* 4. Technical Skills (Skill Sphere & Skill Stack) */}
-          <ServicesSection />
+            {/* 3. Soft Skills Section */}
+            <SoftSkillsSection />
 
-          {/* 5. Projects Section */}
-          <ProjectsSection />
+            {/* 4. Technical Skills (Skill Sphere & Skill Stack) */}
+            <ServicesSection />
 
-          {/* 6. Education Section */}
-          <EducationSection />
+            {/* 5. Projects Section */}
+            <ProjectsSection />
 
-          {/* 7. Certifications Section */}
-          <CertificationsSection />
+            {/* 6. Education Section */}
+            <EducationSection />
 
-          {/* 8. Contact Section */}
-          <ContactSection />
+            {/* 7. Certifications Section */}
+            <CertificationsSection />
 
-          {/* Footer */}
-          <Footer />
-        </Suspense>
-      </motion.div>
+            {/* 8. Contact Section */}
+            <ContactSection />
+
+            {/* Footer */}
+            <Footer />
+          </Suspense>
+        )}
+      </div>
     </>
   );
 };

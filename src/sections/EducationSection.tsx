@@ -140,10 +140,11 @@ export const EducationSection: React.FC = () => {
           {MOBILE_EDUCATION.map((edu) => (
             <article
               key={edu.id}
-              className="w-full rounded-2xl border border-[#27272A] bg-[#0A0A0A] p-5 sm:p-6 flex flex-col gap-4"
+              className="w-full rounded-2xl bg-[#0A0A0A] p-5 sm:p-6 flex flex-col gap-4"
               style={{
+                border: '1px solid rgba(233, 149, 67, 0.45)',
                 boxShadow:
-                  '0 0 0 1px rgba(233,149,67,.22), 0 0 28px rgba(233,149,67,.12), 0 16px 40px rgba(0,0,0,.85)',
+                  '0 0 8px rgba(233, 149, 67, 0.10), 0 0 22px rgba(233, 149, 67, 0.08), 0 0 45px rgba(233, 149, 67, 0.05)',
               }}
             >
               {/* Top meta row */}

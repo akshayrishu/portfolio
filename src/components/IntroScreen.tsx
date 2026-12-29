@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 
 interface IntroScreenProps {
+  onExitStart?: () => void;
   onComplete: () => void;
 }
 
@@ -17,108 +18,103 @@ const GREETINGS = [
   'नमस्ते',
 ];
 
-// Timing constants (ms)
-const FADE_IN_DURATION = 0.15;  // seconds — framer motion
-const VISIBLE_HOLD = 200;   // ms each greeting is fully visible
-const FADE_OUT_DURATION = 0.041;   // seconds — framer motion
-const BETWEEN_DELAY = 25;    // ms gap between out + in
-const LAST_HOLD_EXTRA = 0.01;   // ms extra hold on final greeting
-const EXIT_FADE_DURATION = 0.35;  // seconds — overlay fade-out
+// Single source of truth for timing — GPU-only (opacity + transform, zero blur shaders)
+const STEP_INTERVAL_MS = 260;
+const LAST_HOLD_MS = 320;
+const EXIT_PULL_S = 0.85;
 
 const greetingVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 8,
-    filter: 'blur(3px)',
+    y: 10,
   },
   visible: {
     opacity: 1,
     y: 0,
-    filter: 'blur(0px)',
     transition: {
-      duration: FADE_IN_DURATION,
-      ease: [0.22, 1, 0.36, 1], // Smooth easeOutQuint
+      duration: 0.16,
+      ease: [0.22, 1, 0.36, 1],
     },
   },
   exit: {
     opacity: 0,
     y: -8,
-    filter: 'blur(3px)',
     transition: {
-      duration: FADE_OUT_DURATION,
-      ease: [0.22, 1, 0.36, 1], // Smooth easeOutQuint
+      duration: 0.12,
+      ease: [0.4, 0, 1, 1],
     },
   },
 };
 
-const overlayVariants: Variants = {
-  visible: { opacity: 1 },
-  hidden: {
-    opacity: 0,
-    transition: {
-      duration: EXIT_FADE_DURATION,
-      ease: [0.4, 0, 0.2, 1],
-    },
-  },
-};
-
-export const IntroScreen: React.FC<IntroScreenProps> = ({ onComplete }) => {
-  const shouldReduceMotion = useReducedMotion();
+export const IntroScreen: React.FC<IntroScreenProps> = ({ onExitStart, onComplete }) => {
+  const shouldReduceMotion = Boolean(useReducedMotion());
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [phase, setPhase] = useState<'greetings' | 'exiting' | 'done'>('greetings');
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [exiting, setExiting] = useState(false);
+  const completedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  const onExitStartRef = useRef(onExitStart);
+  onCompleteRef.current = onComplete;
+  onExitStartRef.current = onExitStart;
 
-  // If user prefers reduced motion, skip immediately
-  useEffect(() => {
-    if (shouldReduceMotion) {
-      onComplete();
-    }
-  }, [shouldReduceMotion, onComplete]);
+  const finish = () => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    onCompleteRef.current();
+  };
 
+  // Skip immediately if reduced motion is preferred
   useEffect(() => {
-    if (shouldReduceMotion) return;
+    if (shouldReduceMotion) finish();
+  }, [shouldReduceMotion]);
+
+  // Single clean step timer (no nested setTimeout drift)
+  useEffect(() => {
+    if (shouldReduceMotion || exiting) return;
 
     const isLast = currentIndex === GREETINGS.length - 1;
+    const delay = isLast ? LAST_HOLD_MS : STEP_INTERVAL_MS;
 
-    // Hold time: last greeting gets extra hold
-    const holdTime = isLast
-      ? VISIBLE_HOLD + LAST_HOLD_EXTRA
-      : VISIBLE_HOLD;
-
-    timerRef.current = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       if (isLast) {
-        // Start the overlay exit
-        setPhase('exiting');
-        timerRef.current = setTimeout(() => {
-          setPhase('done');
-          onComplete();
-        }, EXIT_FADE_DURATION * 1000 + 50);
+        setExiting(true);
+        onExitStartRef.current?.();
       } else {
-        // Advance to next greeting after fade-out gap
-        const fadeDuration = (FADE_OUT_DURATION * 1000) + BETWEEN_DELAY;
-        timerRef.current = setTimeout(() => {
-          setCurrentIndex((i) => i + 1);
-        }, fadeDuration);
+        setCurrentIndex((i) => i + 1);
       }
-    }, holdTime);
+    }, delay);
 
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, [currentIndex, shouldReduceMotion, onComplete]);
+    return () => window.clearTimeout(timer);
+  }, [currentIndex, shouldReduceMotion, exiting]);
 
-  if (shouldReduceMotion || phase === 'done') return null;
+  // Guarantee completion after pull-up curtain finishes
+  useEffect(() => {
+    if (!exiting) return;
+    const timer = window.setTimeout(() => {
+      finish();
+    }, EXIT_PULL_S * 1000 + 40);
+    return () => window.clearTimeout(timer);
+  }, [exiting]);
+
+  if (shouldReduceMotion) return null;
 
   return (
     <motion.div
-      className="fixed inset-0 z-[9999] flex items-center justify-center"
-      style={{ backgroundColor: '#000000' }}
-      variants={overlayVariants}
-      initial="visible"
-      animate={phase === 'exiting' ? 'hidden' : 'visible'}
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#000000]"
+      initial={{ y: '0%', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}
+      animate={
+        exiting
+          ? { y: '-100%', borderBottomLeftRadius: 48, borderBottomRightRadius: 48 }
+          : { y: '0%', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }
+      }
+      transition={{ duration: EXIT_PULL_S, ease: [0.76, 0, 0.24, 1] }}
+      style={{
+        contain: 'strict',
+        transform: 'translateZ(0)',
+        willChange: 'transform',
+        pointerEvents: exiting ? 'none' : 'auto',
+      }}
     >
-      {/* Greeting text */}
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={currentIndex}
           variants={greetingVariants}
@@ -126,18 +122,17 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ onComplete }) => {
           animate="visible"
           exit="exit"
           style={{
-            color: '#ffffff',
+            color: '#FFFFFF',
             fontWeight: 400,
             letterSpacing: '-0.02em',
-            lineHeight: 1,
+            lineHeight: 1.15,
             fontFamily:
               "'SF Pro Display', 'Inter', 'Helvetica Neue', system-ui, sans-serif",
-            fontSize: 'clamp(18px, 3.5vw, 42px)',
+            fontSize: 'clamp(22px, 3.8vw, 44px)',
             userSelect: 'none',
             WebkitFontSmoothing: 'antialiased',
             MozOsxFontSmoothing: 'grayscale',
-            textRendering: 'optimizeLegibility',
-            willChange: 'transform, opacity, filter',
+            willChange: 'transform, opacity',
           }}
           aria-live="polite"
           aria-label={`Greeting: ${GREETINGS[currentIndex]}`}

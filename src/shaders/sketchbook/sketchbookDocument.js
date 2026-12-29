@@ -79,11 +79,11 @@ button{font:inherit;color:inherit}
   position:relative;width:100%;aspect-ratio:1760/1100;
   transform-style:preserve-3d;z-index:1;
   border-radius:14px;
+  border:1px solid rgba(233, 149, 67, 0.45);
   box-shadow:
-    0 0 0 1px rgba(233,149,67,.32),
-    0 0 54px 7px rgba(233,149,67,.24),
-    0 0 88px 14px rgba(233,149,67,.10),
-    0 24px 60px rgba(0,0,0,.88);
+    0 0 8px rgba(233, 149, 67, 0.10),
+    0 0 22px rgba(233, 149, 67, 0.08),
+    0 0 45px rgba(233, 149, 67, 0.05);
 }
 
 /* soft orange ambient glow beneath the book (zero filter:blur for 60fps compositing) */
@@ -91,7 +91,7 @@ button{font:inherit;color:inherit}
 .sb-cast.ambient{
   left:-8%;right:-8%;top:-8%;bottom:-15%;
   background:radial-gradient(55% 55% at 50% 50%,
-    rgba(233,149,67,.22) 0%,rgba(233,149,67,.10) 46%,rgba(0,0,0,0) 78%);
+    rgba(233, 149, 67, 0.14) 0%,rgba(233, 149, 67, 0.06) 46%,rgba(0,0,0,0) 78%);
   opacity:calc(1 - var(--shade,0) * .26);
 }
 .sb-cast.contact{
