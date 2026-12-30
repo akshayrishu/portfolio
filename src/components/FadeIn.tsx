@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 interface FadeInProps {
   children: React.ReactNode;
@@ -48,7 +48,17 @@ export const FadeIn: React.FC<FadeInProps> = ({
   style,
   keepVisible = as === 'h1' || as === 'h2' || as === 'nav'
 }) => {
+  const shouldReduceMotion = Boolean(useReducedMotion());
   const MotionComponent = MOTION_TAGS[as] ?? motion.div;
+
+  if (shouldReduceMotion) {
+    const StaticTag = as as React.ElementType;
+    return (
+      <StaticTag id={id} className={className} style={style}>
+        {children}
+      </StaticTag>
+    );
+  }
 
   return (
     <MotionComponent

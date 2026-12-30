@@ -60,6 +60,7 @@ button{font:inherit;color:inherit}
   -webkit-tap-highlight-color:transparent;z-index:95;
 }
 .sb-arrow:hover:not(:disabled){color:var(--accent)}
+.sb-arrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px;color:var(--accent)}
 .sb-arrow.left:hover:not(:disabled){transform:translateX(-2px)}
 .sb-arrow.right:hover:not(:disabled){transform:translateX(2px)}
 .sb-arrow:disabled{opacity:.2;cursor:not-allowed;color:var(--ink)}
@@ -477,8 +478,8 @@ const PAGES = [
             <ul class="ed-toc">
               <li><span class="n">01</span><span class="label">EDUCATION</span><span class="yr">COVER</span></li>
               <li><span class="n">02</span><span class="label">B.TECH</span><span class="yr">2024 – PRESENT</span></li>
-              <li><span class="n">03</span><span class="label">CLASS 12 (+2)</span><span class="yr">2022 – 2024</span></li>
-              <li><span class="n">04</span><span class="label">CLASS 10</span><span class="yr">2010 – 2022</span></li>
+              <li><span class="n">03</span><span class="label">CLASS 12 (+2)</span><span class="yr">2024</span></li>
+              <li><span class="n">04</span><span class="label">CLASS 10</span><span class="yr">2022</span></li>
             </ul>
             <p class="ed-cta-hint">TURN PAGE TO EXPLORE &rarr;</p>
           </div>
@@ -553,7 +554,7 @@ const PAGES = [
             <p class="ed-eyebrow">12TH STANDARD</p>
             <h2 class="ed-title">HIGHER SECONDARY EDUCATION</h2>
             <div class="ed-rule"></div>
-            <p class="ed-institution">2022 – 2024</p>
+            <p class="ed-institution">2024</p>
           </div>
           <div class="ed-meta-foot">
             <span>CLASS 12 (+2)</span>
@@ -563,7 +564,7 @@ const PAGES = [
         <div class="sb-folio right">
           <div class="ed-meta-row">
             <span>ACADEMIC RECORD</span>
-            <span>2022 – 2024</span>
+            <span>2024</span>
           </div>
           <div class="ed-body">
             <span class="ed-status done"><span class="ed-status-dot"></span>COMPLETED</span>
@@ -608,7 +609,7 @@ const PAGES = [
             <p class="ed-eyebrow">10TH STANDARD</p>
             <h2 class="ed-title">SECONDARY EDUCATION</h2>
             <div class="ed-rule"></div>
-            <p class="ed-institution">2010 – 2022</p>
+            <p class="ed-institution">2022</p>
           </div>
           <div class="ed-meta-foot">
             <span>CLASS 10</span>
@@ -618,7 +619,7 @@ const PAGES = [
         <div class="sb-folio right">
           <div class="ed-meta-row">
             <span>ACADEMIC RECORD</span>
-            <span>2010 – 2022</span>
+            <span>2022</span>
           </div>
           <div class="ed-body">
             <span class="ed-status done"><span class="ed-status-dot"></span>COMPLETED</span>
@@ -737,7 +738,7 @@ const PAGE_META = [
     num: '03',
     eyebrow: '12TH STANDARD',
     title: 'HIGHER SECONDARY\\nEDUCATION',
-    duration: '2022 – 2024',
+    duration: '2024',
     status: 'COMPLETED',
     statusDone: true,
     institution: 'Public Model Senior Secondary School, Uhal',
@@ -746,7 +747,7 @@ const PAGE_META = [
     subjects: ['PHYSICS', 'CHEMISTRY', 'MATHEMATICS', 'ENGLISH', 'COMPUTER SCIENCE'],
     leftTop: ['EDUCATION', 'FOLIO 03'],
     leftBot: ['CLASS 12 (+2)', '03 / 04'],
-    rightTop: ['ACADEMIC RECORD', '2022 – 2024'],
+    rightTop: ['ACADEMIC RECORD', '2024'],
     rightBot: ['+2', 'PAGE 03'],
   },
   {
@@ -754,7 +755,7 @@ const PAGE_META = [
     num: '04',
     eyebrow: '10TH STANDARD',
     title: 'SECONDARY\\nEDUCATION',
-    duration: '2010 – 2022',
+    duration: '2022',
     status: 'COMPLETED',
     statusDone: true,
     institution: 'Little Angels Public School, Tauni Devi',
@@ -763,7 +764,7 @@ const PAGE_META = [
     subjects: ['SCIENCE', 'MATHEMATICS', 'SOCIAL SCIENCE', 'ENGLISH', 'COMPUTER SCIENCE'],
     leftTop: ['EDUCATION', 'FOLIO 04'],
     leftBot: ['CLASS 10', '04 / 04'],
-    rightTop: ['ACADEMIC RECORD', '2010 – 2022'],
+    rightTop: ['ACADEMIC RECORD', '2022'],
     rightBot: ['10TH', 'PAGE 04'],
   },
 ];
@@ -882,8 +883,8 @@ function getSpreadTex(pageIndex) {
     const rows = [
       ['01', 'EDUCATION', 'COVER'],
       ['02', 'B.TECH', '2024 – PRESENT'],
-      ['03', 'CLASS 12 (+2)', '2022 – 2024'],
-      ['04', 'CLASS 10', '2010 – 2022'],
+      ['03', 'CLASS 12 (+2)', '2024'],
+      ['04', 'CLASS 10', '2022'],
     ];
     let ry = 460;
     rows.forEach(([n, lbl, yr]) => {

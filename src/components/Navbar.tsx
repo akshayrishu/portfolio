@@ -24,11 +24,11 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { label: 'Home', target: '#hero', icon: Home },
   { label: 'About', target: '#about', icon: UserRound },
-  { label: 'Soft Skills', target: '#soft-skills', icon: Sparkles },
   { label: 'Technical Skills', target: '#services', icon: Cpu },
   { label: 'Projects', target: '#projects', icon: FolderGit2 },
   { label: 'Education', target: '#education', icon: GraduationCap },
   { label: 'Certificates', target: '#certifications', icon: Award },
+  { label: 'Soft Skills', target: '#soft-skills', icon: Sparkles },
   { label: 'Contact', target: '#contact', icon: Mail },
 ];
 

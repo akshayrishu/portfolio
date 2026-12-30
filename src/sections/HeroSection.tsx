@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { FadeIn } from '../components/FadeIn';
-import { Navbar } from '../components/Navbar';
 
 interface HeroSectionProps {
   onContactClick?: () => void;
@@ -70,19 +69,8 @@ const HeroNetworkBackground: React.FC = () => (
   </svg>
 );
 
-export const HeroSection: React.FC<HeroSectionProps> = ({
-  onContactClick,
-  onScrollToSection
-}) => {
+export const HeroSection: React.FC<HeroSectionProps> = () => {
   const shouldReduceMotion = useReducedMotion();
-
-  const handleResumeClick = () => {
-    if (onContactClick) {
-      onContactClick();
-    } else if (onScrollToSection) {
-      onScrollToSection('#contact');
-    }
-  };
 
   return (
     <section
@@ -92,9 +80,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     >
       {/* ── Hero-only Sparse Orange Network & Static Particles ── */}
       <HeroNetworkBackground />
-
-      {/* ── Scroll-Responsive Floating Pill Navbar ── */}
-      <Navbar onResumeClick={handleResumeClick} />
 
       {/* ── Main Two-Column Hero Content ── */}
       <div className="relative z-10 flex-1 w-full max-w-[1920px] 2xl:max-w-[2200px] mx-auto px-4 sm:px-10 md:px-14 pt-20 sm:pt-24 pb-6 sm:pb-8 lg:pt-24 lg:pb-12 flex flex-col lg:flex-row lg:items-center justify-center lg:justify-between gap-6 sm:gap-8">

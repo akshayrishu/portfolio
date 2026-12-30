@@ -2,6 +2,8 @@ import React, { Suspense, lazy, useState, useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import HeroSection from './sections/HeroSection';
 import { IntroScreen } from './components/IntroScreen';
+import { Navbar } from './components/Navbar';
+import { StarfieldOverlay } from './components/StarfieldOverlay';
 
 // Lazy load below-the-fold sections
 const AboutSection = lazy(() => import('./sections/AboutSection'));
@@ -58,16 +60,16 @@ export const App: React.FC = () => {
     setPortfolioVisible(true);
   }, []);
 
-  const handleScrollToSection = (selector: string) => {
+  const handleScrollToSection = useCallback((selector: string) => {
     const targetElement = document.querySelector(selector);
     if (targetElement) {
       targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  };
+  }, []);
 
-  const handleContactClick = () => {
+  const handleContactClick = useCallback(() => {
     handleScrollToSection('#contact');
-  };
+  }, [handleScrollToSection]);
 
   return (
     <>
@@ -78,6 +80,12 @@ export const App: React.FC = () => {
           onComplete={handleIntroComplete}
         />
       )}
+
+      {/* ── Fixed Floating Spotlight Navbar (mounted at root so transforms never trap position: fixed) ── */}
+      <Navbar onResumeClick={handleContactClick} />
+
+      {/* ── Persistent Minimal Deep-Space Starfield Overlay ── */}
+      <StarfieldOverlay />
 
       {/* ── Portfolio ── */}
       <div className="w-full min-h-screen bg-darkBg text-accentText flex flex-col font-kanit overflow-x-clip select-none">
@@ -108,20 +116,20 @@ export const App: React.FC = () => {
             {/* 2. About Section */}
             <AboutSection onContactClick={handleContactClick} />
 
-            {/* 3. Soft Skills Section */}
-            <SoftSkillsSection />
-
-            {/* 4. Technical Skills (Skill Sphere & Skill Stack) */}
+            {/* 3. Technical Skills (Skill Sphere & Skill Stack) */}
             <ServicesSection />
 
-            {/* 5. Projects Section */}
+            {/* 4. Projects Section */}
             <ProjectsSection />
 
-            {/* 6. Education Section */}
+            {/* 5. Education Section */}
             <EducationSection />
 
-            {/* 7. Certifications Section */}
+            {/* 6. Certifications Section */}
             <CertificationsSection />
+
+            {/* 7. Soft Skills Section */}
+            <SoftSkillsSection />
 
             {/* 8. Contact Section */}
             <ContactSection />

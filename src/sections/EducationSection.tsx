@@ -40,7 +40,7 @@ const MOBILE_EDUCATION: MobileEduItem[] = [
     eyebrow: '12TH STANDARD',
     title: 'HIGHER SECONDARY EDUCATION',
     institution: 'Public Model Senior Secondary School, Uhal',
-    duration: '2022 – 2024',
+    duration: '2024',
     status: 'COMPLETED',
     statusDone: true,
     score: 87.2,
@@ -53,7 +53,7 @@ const MOBILE_EDUCATION: MobileEduItem[] = [
     eyebrow: '10TH STANDARD',
     title: 'SECONDARY EDUCATION',
     institution: 'Little Angels Public School, Tauni Devi',
-    duration: '2010 – 2022',
+    duration: '2022',
     status: 'COMPLETED',
     statusDone: true,
     score: 92.2,
@@ -164,11 +164,10 @@ export const EducationSection: React.FC = () => {
                   </h3>
                 </div>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-kanit font-medium text-[9.5px] uppercase tracking-[0.14em] text-[#FFFFFF] shrink-0 border ${
-                    edu.statusDone
-                      ? 'border-[#27272A] bg-[#0D0D10]'
-                      : 'border-white/35 bg-white/[0.05]'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-kanit font-medium text-[9.5px] uppercase tracking-[0.14em] text-[#FFFFFF] shrink-0 border ${edu.statusDone
+                    ? 'border-[#27272A] bg-[#0D0D10]'
+                    : 'border-white/35 bg-white/[0.05]'
+                    }`}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-[#FFFFFF]" aria-hidden="true" />
                   {edu.status}

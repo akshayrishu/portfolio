@@ -343,7 +343,7 @@ export const ContactSection: React.FC = () => {
       `}</style>
 
       <InteractiveOvalMarquee
-        repeat={2}
+        repeat={1}
         speed={1.1}
         hoverSlowdown={0.14}
         enableScrollVelocity

@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { FadeIn } from '../components/FadeIn';
 import { AnimatedText } from '../components/AnimatedText';
-import { InteractiveDotGrid } from '../components/InteractiveDotGrid';
+import { GalacticStarCluster } from '../components/GalacticStarCluster';
 
 interface AboutSectionProps {
   onContactClick?: () => void;
@@ -11,19 +11,19 @@ export const AboutSection: React.FC<AboutSectionProps> = () => {
   const contentRef = useRef<HTMLDivElement>(null);
 
   const paragraphText =
-    "I'm Akshay Thakur, a Computer Science Engineering – AI & Machine Learning student passionate about building intelligent applications and solving real-world problems through technology. I specialize in Machine Learning, Deep Learning, Computer Vision, Python, and Full-Stack Web Development, with an interest in developing scalable and practical software solutions.I'm also skilled at leveraging AI tools and prompt engineering to build, automate, and deliver user-ready applications more efficiently. I enjoy exploring emerging technologies, experimenting with innovative ideas, and transforming concepts into meaningful real-world solutions. Always eager to learn, adapt, and strengthen my technical skills while building impactful technology.";
+    "I'm Akshay Thakur, a Computer Science Engineering – AI & Machine Learning student focused on building intelligent systems and solving real-world problems through applied AI. My core focus is Machine Learning, Deep Learning, Computer Vision, and Python, supported by modern web engineering to turn trained models into scalable, user-ready applications. I'm also skilled at leveraging AI tools and prompt engineering to prototype, automate, and ship solutions more efficiently. Always eager to explore emerging research, strengthen my engineering fundamentals, and build impactful AI-driven technology.";
 
   return (
     <section
       id="about"
       className="relative w-full flex flex-col items-center justify-center text-center bg-darkBg text-accentText px-5 sm:px-8 md:px-10 py-14 sm:py-16 md:py-20 overflow-hidden"
     >
-      {/* ─── Interactive Theme-Matched Dot-Grid Background ─── */}
-      <InteractiveDotGrid
+      {/* ─── 3D Galactic Star Cluster (frames About Me content cleanly) ─── */}
+      <GalacticStarCluster
         excludeRef={contentRef}
         excludePadding={36}
         excludeRadius={48}
-        excludeFeather={34}
+        excludeFeather={38}
       />
 
       {/* ─── Main content ─── */}

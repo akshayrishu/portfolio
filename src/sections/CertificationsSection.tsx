@@ -88,9 +88,13 @@ const Lightbox: React.FC<LightboxProps> = ({ cert, onClose }) => {
       <style>{`
         @keyframes lbFadeIn  { from { opacity:0; } to { opacity:1; } }
         @keyframes lbScaleIn { from { opacity:0; transform:scale(0.92); } to { opacity:1; transform:scale(1); } }
+        @media (prefers-reduced-motion: reduce) {
+          .cert-lightbox-panel { animation: none !important; }
+        }
       `}</style>
 
       <div
+        className="cert-lightbox-panel"
         onClick={(e) => e.stopPropagation()}
         style={{
           position: 'relative',
@@ -251,10 +255,12 @@ const StackedCertCard: React.FC<StackedCertCardProps> = ({
             </div>
           </div>
 
-          {/* Certificate image */}
+          {/* Certificate image (keyboard-accessible button trigger) */}
           <div className="w-full lg:w-[42%] flex-shrink-0 mt-2 lg:mt-0">
-            <div
-              className="cert-img-wrap w-full rounded-[14px] sm:rounded-[18px] overflow-hidden"
+            <button
+              type="button"
+              aria-label={`View ${cert.title} certificate fullscreen`}
+              className="cert-img-wrap !min-h-0 !min-w-0 block p-0 bg-transparent w-full rounded-[14px] sm:rounded-[18px] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               style={{ border: `1.5px solid ${cert.color}44` }}
               onClick={() => onSelectImage(cert)}
             >
@@ -267,7 +273,7 @@ const StackedCertCard: React.FC<StackedCertCardProps> = ({
                 height="450"
                 decoding="async"
               />
-            </div>
+            </button>
           </div>
         </div>
       </div>
